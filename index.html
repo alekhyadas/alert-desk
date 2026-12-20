@@ -2870,7 +2870,7 @@ async function loadAll(){
   if(st){stateSha=st.sha;state=JSON.parse(b64dec(st.content)||'{}')}else{stateSha=null;state={}}
   try{
     const dg=await gh(`/repos/${own}/${rep}/contents/digest.json`);
-    renderDigest(dg?JSON.parse(b64dec(dg.content)):null)
+    renderDigest(dg?JSON.parse(b64dec(dg.content).replace(/:\s*-?(NaN|Infinity)\b/g,': null')):null)
   }catch(e){renderDigest(null)}
   try{
     const rf=await gh(`/repos/${own}/${rep}/contents/research.json`);
