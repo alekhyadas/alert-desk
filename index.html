@@ -3150,7 +3150,7 @@ function toggleCallGroup(enc){
   if(callGroupOpen.has(k))callGroupOpen.delete(k);else callGroupOpen.add(k);
   renderCallsBody()}
 function showAllInGroup(enc){callGroupAll.add(decodeURIComponent(enc));renderCallsBody()}
-function jumpToCall(t){callsSearch=t;callsView='all';callsFilterStatus='all';callsLimit=40;renderCalls()}
+function jumpToCall(t){callsSection='all';callsSearch=t;callsView='all';callsFilterStatus='all';callsLimit=40;renderCalls()}
 function callMatchesFilter(c){
   return callsFilterStatus==='all'?true
     :callsFilterStatus==='reference'?c.status==='reference'
@@ -3412,7 +3412,8 @@ function callsBoardHTML(){
     +`<div class="cv-ctrl"><button class="small" onclick="shareBoard('share')">Share</button>`
     +`<button class="small" onclick="shareBoard('image')">Save image</button>`
     +`<button class="small" onclick="shareBoard('copy')">Copy text</button></div></div>`
-    +ranked.map((r,i)=>row(r,i)).join('')
+    +ranked.slice(0,callsBoardAll?ranked.length:8).map((r,i)=>row(r,i)).join('')
+    +(ranked.length>8?`<div class="cv-more" onclick="callsBoardAll=!callsBoardAll;renderCalls()">${callsBoardAll?'Show top 8 only':'Show all '+ranked.length+' analysts'}</div>`:'')
     +(early.length?`<div class="sub" style="font-size:11px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)">`
       +`TOO FEW PRICED CALLS TO RANK (under 3)</div>`+early.map(r=>row(r,null)).join(''):'')
     +`</div>`}
@@ -3473,6 +3474,7 @@ function callsNewHTML(){
   if(!dates.length)return '';
   const latest=dates[0],fresh=calls.filter(c=>c.date_added===latest);
   if(fresh.length===calls.length)return '';
+  if((Date.now()-new Date(latest+'T00:00:00+05:30').getTime())/86400000>7)return '';
   const chips=fresh.slice(0,14).map(c=>callChipHTML(c)).join('');
   return `<div class="card"><div class="sub" style="font-size:11.5px;letter-spacing:.05em;margin-bottom:8px">`
     +`NEWLY ADDED ${cEsc(dayIST(latest).toUpperCase())} · ${fresh.length} CALL${fresh.length>1?'S':''}</div>`
@@ -3786,14 +3788,26 @@ function festivalSectionHTML(){
     +`${d?' Updated '+stampIST(d)+'.':''}</div></div>`;
   if(!lists.length)return head+`<div class="card sub">No festival lists tracked yet. A call joins one when its source or horizon mentions Diwali, Muhurat, Samvat or another festival.</div>`;
   return head+lists.map((f,i)=>festivalCardHTML(f,i===0)).join('')}
+let callsBoardAll=false;
+let callsSection='overview';
+try{callsSection=localStorage.getItem('alertdesk-calls-section')||'overview'}catch(e){}
+function setCallsSection(k){callsSection=k;try{localStorage.setItem('alertdesk-calls-section',k)}catch(e){}
+  renderCalls();window.scrollTo(0,0)}
 function renderCalls(){
   const box=$('callsview');
   if(!box)return;
   const note=`<div class="sub" style="font-size:12px;margin:0 2px 12px">Public buy calls by named analysts and influencers, `
     +`scored against the entry, target(s) and stop-loss <i>they</i> published. Arithmetic on their numbers, not a view of this dashboard's own.</div>`;
-  box.innerHTML=note+(calls.length?callsHeroHTML()+callsNewHTML()+callsBoardHTML()+callsHighlightsHTML():'')
-    +callsControlsHTML()+'<div id="callsbody"></div>'+callsAddFormHTML()
-    +(calls.length?fhHTML()+festivalSectionHTML():'');
+  const secs=[['overview','Overview'],['leaders','Leaderboard'],['all','All calls'],['festival','Festival lists']];
+  const nav=`<div class="cv-seg" style="margin:0 0 12px;display:flex;overflow-x:auto">`
+    +secs.map(([k,l])=>`<div class="${callsSection===k?'on':''}" style="flex:1;text-align:center;white-space:nowrap" onclick="setCallsSection('${k}')">${l}</div>`).join('')+`</div>`;
+  let body='';
+  if(!calls.length&&callsSection!=='all')callsSection='all';
+  if(callsSection==='overview')body=callsHeroHTML()+callsNewHTML()+callsHighlightsHTML();
+  else if(callsSection==='leaders')body=callsBoardHTML();
+  else if(callsSection==='festival')body=fhHTML()+festivalSectionHTML();
+  else body=callsControlsHTML()+'<div id="callsbody"></div>'+callsAddFormHTML();
+  box.innerHTML=note+nav+body;
   renderCallsBody()}
 async function reloadCalls(silent){
   if(callsDirty||!cfg||!cfg.token)return;
