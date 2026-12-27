@@ -353,7 +353,7 @@
   .modeseg div.on{background:var(--crimson-deep);color:#fff}
   .cv-ghead{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
   .cv-ghead:hover{background:var(--panel2)}
-  .cv-row{display:grid;grid-template-columns:minmax(96px,150px) 92px minmax(0,1fr) 72px 140px;
+  .cv-row{display:grid;grid-template-columns:minmax(90px,130px) 104px minmax(0,1fr) minmax(120px,200px) 130px;
     align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:12.5px}
   .cv-row:hover{background:var(--panel2)}
   .cv-row .tk2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;
@@ -371,9 +371,52 @@
   .cv-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);
     border-radius:12px;background:var(--panel2);font-size:12.5px;cursor:pointer}
   .cv-chip:hover{border-color:var(--paused)}
+  .cv-ladder{position:relative;height:30px;min-width:0}
+  .cv-ladder::before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}
+  .cv-ladder i{position:absolute;top:9px;height:4px;border-radius:2px}
+  .cv-ladder b{position:absolute;top:5px;width:2px;height:12px;margin-left:-1px}
+  .cv-ladder em{position:absolute;top:17px;transform:translateX(-50%);font:600 9px/1 sans-serif;color:var(--muted);
+    border-top:5px solid var(--muted);padding-top:1px}
+  .cv-ladder em.hit{color:var(--armed);border-top-color:var(--armed)}
+  .cv-ladder u{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
+    border:1.5px solid var(--paper);background:var(--panel);box-sizing:border-box}
+  .cv-ladder s{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+    border:2px solid var(--panel);box-sizing:border-box}
+  .cv-tag{display:block;font-size:10.5px;margin-top:3px;white-space:nowrap}
+  .cv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .cv-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .cv-tile[onclick]{cursor:pointer}
+  .cv-tile[onclick]:hover{border-color:var(--paused)}
+  .cv-tile .v{font-size:30px;font-weight:700;line-height:1.15;margin:4px 0 2px}
+  .cv-tile .v small{font-size:14px;font-weight:500;color:var(--muted)}
+  .cv-h{font-size:15px;font-weight:700;margin-bottom:8px}
+  .cv-stack{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
+  .cv-stack div{min-width:4px;cursor:pointer}
+  .cv-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 18px;margin-top:10px}
+  .cv-legend div{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;cursor:pointer}
+  .cv-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+  .cv-legend b{margin-left:auto}
+  .cv-legend .sub{min-width:34px;text-align:right}
+  .cv-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+  .cv-watch{display:grid;grid-template-columns:minmax(112px,1fr) minmax(56px,1fr) minmax(92px,auto);gap:10px;
+    align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;cursor:pointer}
+  .cv-watch .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-watch:hover{background:var(--panel2)}
+  .cv-watch b{white-space:nowrap}
+  .cv-lead{display:grid;grid-template-columns:30px minmax(0,1.3fr) minmax(0,1fr) 108px;gap:12px;align-items:center;
+    padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .cv-lead:hover{background:var(--panel2)}
+  .cv-lead .rk{font-weight:700;color:var(--muted);text-align:center}
+  .cv-lead .nm{font-weight:600;font-size:14px}
+  .cv-meter{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-bottom:4px}
   @media(max-width:700px){
+    .cv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cv-tile .v{font-size:22px}
+    .cv-cols{grid-template-columns:minmax(0,1fr)}
+    .cv-lead{grid-template-columns:26px minmax(0,1fr) auto;row-gap:6px}
+    .cv-lead .hm{grid-column:2/-1;grid-row:2}
     .cv-row{grid-template-columns:minmax(0,1fr) auto;row-gap:5px}
-    .cv-row .cv-lv,.cv-row .cv-bar{grid-column:1/-1}
+    .cv-row .cv-lv,.cv-row .cv-ladder{grid-column:1/-1}
     .cv-row>div:last-child{grid-column:1/-1;text-align:left!important}
   }
 </style>
@@ -3152,6 +3195,9 @@ function toggleCallGroup(enc){
 function showAllInGroup(enc){callGroupAll.add(decodeURIComponent(enc));renderCallsBody()}
 function jumpToCall(t){callsSection='all';callsSearch=t;callsView='all';callsFilterStatus='all';callsLimit=40;renderCalls()}
 function callMatchesFilter(c){
+  if(callsFilterStatus==='mine')return isMine(c);
+  if(callsFilterStatus==='near')return isNear(c);
+  if(['held','back','up','down'].includes(callsFilterStatus))return callState(c)===callsFilterStatus&&callTargets(c).length>0;
   return callsFilterStatus==='all'?true
     :callsFilterStatus==='reference'?c.status==='reference'
     :callsFilterStatus==='open'?c.status==='open'
@@ -3223,26 +3269,75 @@ function callSorter(){
     const px=parseFloat(c.price),t=callTargets(c)[0];
     return(isFinite(px)&&t&&px>0)?(t.v-px)/px:Infinity};
   if(callsSort==='worst')return(a,b)=>cmp(worst(a),worst(b));
+  if(callsSort==='gave'){const g=c=>{const v=givenBack(c);return v==null?Infinity:v};return(a,b)=>cmp(g(a),g(b))}
   if(callsSort==='near')return(a,b)=>cmp(dist(a),dist(b));
   if(callsSort==='new')return(a,b)=>cmp(b.date_added||'',a.date_added||'');
   if(callsSort==='name')return(a,b)=>String(a.ticker).localeCompare(String(b.ticker));
   return(a,b)=>cmp(best(b),best(a))}
 
-// ---- one call, one compact row ----
-// A thin bar shows where the price sits between its floor (the published
-// stop-loss, or the entry when none was published) and the first target;
-// the tick marks the entry price.
+// ---- where every call stands today ----
+// sl: stop-loss hit · held: reached a target and is still at or above it ·
+// back: reached a target and has slid under it · up / down: still waiting.
+const CALL_STATES=[
+  ['held','\u{1F3AF} Hit, still above','var(--armed)'],
+  ['back','↩️ Hit, then fell back','var(--fired)'],
+  ['up','\u{1F4C8} Waiting, in profit','#5B8DEF'],
+  ['down','\u{1F4C9} Waiting, in loss','var(--muted)'],
+  ['sl','⛔ Stop-loss hit','var(--crimson)']];
+function reachedLevel(c){
+  if(!isWin(c))return null;
+  const n=parseInt(String(c.status).replace('target',''),10)||1;
+  const t=callTargets(c).find(x=>x.n===n)||callTargets(c)[0];
+  return t?t.v:null}
+function callState(c){
+  if(c.status==='reference')return null;
+  if(c.status==='sl_hit')return 'sl';
+  const px=parseFloat(c.price);
+  if(isWin(c)){const l=reachedLevel(c);return l&&isFinite(px)&&px<l?'back':'held'}
+  const p=pctOf(c);
+  return p==null?null:p>=0?'up':'down'}
+function nextTarget(c){
+  const px=parseFloat(c.price);
+  if(c.status==='sl_hit'||c.status==='reference'||!(px>0))return null;
+  const t=callTargets(c).find(x=>x.v>px);
+  if(!t||(reachedLevel(c)&&t.v<=reachedLevel(c)))return null;
+  return{n:t.n,v:t.v,away:(t.v/px-1)*100}}
+const isNear=c=>{const t=nextTarget(c);return !!t&&t.away<=5};
+function isMine(c){
+  return alerts.some(a=>a.ticker===c.ticker&&parseFloat(a.qty)>0)}
+function givenBack(c){
+  const px=parseFloat(c.price),hi=parseFloat(c.peak)||reachedLevel(c);
+  return px>0&&hi>0?(px/hi-1)*100:null}
+// Two ways to score the same call: still holding it today, or sold at the
+// first target the day it was reached.
+function retSold(c){
+  const cp=parseFloat(c.call_price),t=callTargets(c)[0],sl=parseFloat(c.stop_loss);
+  if(pctOf(c)==null||!(cp>0))return pctOf(c);
+  if(isWin(c)&&t)return(t.v/cp-1)*100;
+  if(c.status==='sl_hit'&&isFinite(sl))return(sl/cp-1)*100;
+  return pctOf(c)}
+const meanOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+
+// ---- one call drawn as a price ladder: stop-loss, buy, targets, peak, now ----
 function callBarHTML(c){
-  const px=c.price!=null?parseFloat(c.price):null;
-  const cp=parseFloat(c.call_price),ts=callTargets(c);
-  if(px==null||!isFinite(cp)||!ts.length)return '<div></div>';
-  const sl=parseFloat(c.stop_loss);
-  const lo=isFinite(sl)?sl:cp,hi=ts[0].v;
-  if(!(hi>lo))return '<div></div>';
-  const at=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
-  const col=px>=cp?'var(--armed)':'var(--crimson)';
-  return `<div class="cv-bar" title="Floor ${fmt(lo)} to first target ${fmt(hi)}">`
-    +`<i style="width:${at(px)}%;background:${col}"></i><b style="left:${at(cp)}%"></b></div>`}
+  const px=parseFloat(c.price),cp=parseFloat(c.call_price),ts=callTargets(c);
+  if(!isFinite(px)||!(cp>0))return '<div></div>';
+  const sl=parseFloat(c.stop_loss),pk=parseFloat(c.peak);
+  const vals=[px,cp,...ts.map(t=>t.v)].concat(isFinite(sl)?[sl]:[],isFinite(pk)?[pk]:[]);
+  const lo=Math.min(...vals),hi=Math.max(...vals),span=(hi-lo)||1;
+  const at=v=>((v-lo)/span*100).toFixed(1);
+  const got=reachedLevel(c);
+  const tip=cEsc([isFinite(sl)?'Stop-loss '+fmt(sl):'','Buy '+fmt(cp),
+    ...ts.map(t=>'T'+t.n+' '+fmt(t.v)+(got&&t.v<=got?' reached':'')),
+    isFinite(pk)?'High since the call '+fmt(pk):'','Now '+fmt(px)].filter(Boolean).join(' · '));
+  return `<div class="cv-ladder" title="${tip}" aria-label="${tip}">`
+    +`<i style="left:${Math.min(at(cp),at(px))}%;width:${Math.abs(at(px)-at(cp)).toFixed(1)}%;`
+    +`background:${px>=cp?'var(--armed)':'var(--crimson)'}"></i>`
+    +(isFinite(sl)?`<b style="left:${at(sl)}%;background:var(--crimson)"></b>`:'')
+    +`<b style="left:${at(cp)}%;background:var(--paper)"></b>`
+    +ts.map(t=>`<em class="${got&&t.v<=got?'hit':''}" style="left:${at(t.v)}%">T${t.n}</em>`).join('')
+    +(isFinite(pk)&&pk>px?`<u style="left:${at(pk)}%"></u>`:'')
+    +`<s style="left:${at(px)}%;background:${px>=cp?'var(--armed)':'var(--crimson)'}"></s></div>`}
 function callRowHTML(c,lead){
   if(c.source_record_id)return importedCallRowHTML(c,lead);
   const px=c.price!=null?parseFloat(c.price):null;
@@ -3253,16 +3348,19 @@ function callRowHTML(c,lead){
   const main=lead==='who'?cShort(c.influencer):c.ticker;
   const sub=lead==='tickerwho'?cShort(c.influencer):(c.date_added?dayIST(c.date_added):'');
   const pd=parseIST(c.priced_at);
-  let lv='Buy '+fmt(parseFloat(c.call_price))+' · T '+(ts.map(t=>fmt(t.v)).join(' / ')||'—')
+  let lv='Buy '+fmt(parseFloat(c.call_price))+' → '+(ts.map(t=>fmt(t.v)).join(' / ')||'no target')
     +(hasSL?' · SL '+fmt(sl):'');
-  if(c.resolved_date)lv+=' · locked '+dayIST(c.resolved_date)+' at '+fmt(parseFloat(c.resolved_price));
+  if(c.resolved_date)lv+=' · '+(isWin(c)?'hit ':'stopped ')+dayIST(c.resolved_date);
+  const tags=(isMine(c)?'<span class="cv-tag" style="color:var(--paper)">⭐ yours</span>':'')
+    +(callState(c)==='back'?'<span class="cv-tag" style="color:var(--fired)">↩️ fell back</span>'
+      :isNear(c)?'<span class="cv-tag" style="color:var(--fired)">🔥 '+nextTarget(c).away.toFixed(1)+'% to T'+nextTarget(c).n+'</span>':'');
   const src=c.source_url?` · <a href="${cEsc(c.source_url)}" target="_blank" rel="noopener">source</a>`:'';
   const tip=cEsc([c.influencer,c.horizon,c.note].filter(Boolean).join(' — '));
   const price=px==null?'not priced yet':fmt(px)+' ('+fmtPct(pct)+')';
   return `<div class="cv-row" title="${tip}">`
     +`<div><div class="tk2">${cEsc(main)}</div><div class="sub" style="font-size:10.5px">${cEsc(sub)}</div></div>`
     +`<div><span class="pill" style="color:${callStatusColour(c.status)};border-color:${callStatusColour(c.status)};`
-    +`padding:2px 8px;font-size:11px">${callStatusLabel(c.status)}</span></div>`
+    +`padding:2px 8px;font-size:11px">${callStatusLabel(c.status)}</span>${tags}</div>`
     +`<div class="sub cv-lv" style="font-size:11.5px">${lv}${src}</div>`
     +callBarHTML(c)
     +`<div style="text-align:right"><div style="font-weight:600;color:${pctCol(pct)}">${price}</div>`
@@ -3293,7 +3391,6 @@ function importedCallRowHTML(c,lead){
     +`<div style="text-align:right"><div style="color:${pctCol(pctOf(c))};font-weight:600">${reference?'Not scored':px==null?'Awaiting price':fmt(px)+' ('+fmtPct(pctOf(c))+')'}</div>`
     +(pd&&!reference?`<div class="sub" style="font-size:10.5px">as of ${dayClockIST(pd)}</div>`:'')+`</div></div>`}
 
-// ---- hero, movers, resolved ----
 function callsFreshnessHTML(){
   let d=parseIST(callsUpdated);
   if(!d){
@@ -3311,54 +3408,70 @@ function callChipHTML(c,extra){
   return `<span class="cv-chip" onclick="jumpToCall('${cEsc(c.ticker).replace(/'/g,'')}')">`
     +`<b>${cEsc(c.ticker)}</b>${extra||`<b style="color:${pctCol(p)}">${fmtPct(p)}</b>`}`
     +`<span class="sub">${cEsc(cShort(c.influencer))}</span></span>`}
+// ---- hero, what needs a look ----
+function showCalls(f){
+  callsSection='all';callsFilterStatus=f;callsSearch='';callsView='all';callsLimit=40;
+  renderCalls();window.scrollTo(0,0)}
 function callsHeroHTML(){
-  const n=calls.length;
-  const references=calls.filter(c=>c.status==='reference').length;
-  const priced=calls.filter(c=>pctOf(c)!=null);
-  const total=avgPct(calls);
-  const W=calls.filter(isWin).length,Ls=calls.filter(isLoss).length,O=n-W-Ls-references;
-  const analysts=new Set(calls.map(c=>c.influencer||'Unknown')).size;
-  const tot=n||1;
-  const resolved=W+Ls;
-  const seg=(k,col)=>k?`<div style="width:${k/tot*100}%;background:${col}"></div>`:'';
-  return `<div class="card" style="padding:20px 22px">`
-    +`<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between">`
-    +`<div><div class="sub" style="font-size:11.5px;letter-spacing:.05em">ALL CALLS · ${n} PICKS · ${analysts} ANALYSTS`
-    +`${priced.length<n-references?' · '+(n-references-priced.length)+' NOT PRICED YET':''}`
-    +`${references?' · '+references+' SOURCE NOTES (NOT SCORED)':''}</div>`
-    +`<div style="font-size:46px;font-weight:700;line-height:1.1;margin-top:4px;color:${pctCol(total)}">${fmtPct(total)}</div>`
-    +`<div class="sub" style="font-size:12px;margin-top:2px">equal-weighted average move since each call's own entry price</div></div>`
-    +`<div style="text-align:right"><div style="font-size:22px;font-weight:700">${resolved?Math.round(W/resolved*100)+'%':'—'}</div>`
-    +`<div class="sub" style="font-size:11.5px">${resolved?'of '+resolved+' resolved calls hit target first':'no call has hit a target or stop-loss yet'}</div></div></div>`
-    +`<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:16px;background:var(--line)">`
-    +seg(W,'var(--armed)')+seg(Ls,'var(--crimson)')+seg(O,'var(--muted)')+`</div>`
-    +`<div class="sub" style="margin-top:8px;display:flex;gap:16px;flex-wrap:wrap">`
-    +`<span style="color:var(--armed)">\u{1F3AF} ${W} target hit</span>`
-    +`<span style="color:var(--crimson)">⛔ ${Ls} stop-loss hit</span><span>○ ${O} open</span>${references?'<span>≡ '+references+' source notes</span>':''}</div>`
-    +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12.5px">`
-    +`<span>${callsFreshnessHTML()}</span>`
-    +`<button class="small" style="margin-left:auto" onclick="reloadCalls()">↻ Refresh</button></div></div>`}
+  const scored=calls.filter(c=>c.status!=='reference'&&pctOf(c)!=null);
+  const withT=scored.filter(c=>callTargets(c).length);
+  const hit=withT.filter(isWin),back=withT.filter(c=>callState(c)==='back');
+  const held=avgPct(withT),sold=meanOf(withT.map(retSold));
+  const tile=(label,value,col,foot,f)=>`<div class="cv-tile"${f?` onclick="showCalls('${f}')"`:''}>`
+    +`<div class="sub">${label}</div><div class="v" style="color:${col||'var(--paper)'}">${value}</div>`
+    +`<div class="sub" style="font-size:11px">${foot}</div></div>`;
+  const by={};CALL_STATES.forEach(([k])=>by[k]=withT.filter(c=>callState(c)===k).length);
+  const n=withT.length||1;
+  return `<div class="cv-tiles">`
+    +tile('Average move, all calls',fmtPct(avgPct(scored)),pctCol(avgPct(scored)),scored.length+' priced calls','all')
+    +tile('\u{1F3AF} Reached a target',hit.length+' <small>of '+withT.length+'</small>',null,
+      withT.length?Math.round(hit.length/n*100)+'% of calls with a target':'no targets yet','hit')
+    +tile('↩️ Then gave it up',back.length+' <small>of '+hit.length+'</small>','var(--fired)','now under the target they reached','back')
+    +tile('Sold at T1 vs still held',`<span style="color:${pctCol(sold)}">${sold==null?'—':(sold>=0?'+':'')+sold.toFixed(1)+'%'}</span>`
+      +` <small>vs</small> <span style="color:${pctCol(held)}">${held==null?'—':(held>=0?'+':'')+held.toFixed(1)+'%'}</span>`,null,
+      'average per call with a target')
+    +`</div>`
+    +`<div class="card"><div class="cv-h">Where the ${withT.length} calls with a target stand</div>`
+    +`<div class="cv-stack">`+CALL_STATES.map(([k,l,col])=>by[k]?`<div title="${l}: ${by[k]}" onclick="showCalls('${k}')" style="flex:${by[k]};background:${col}"></div>`:'').join('')+`</div>`
+    +`<div class="cv-legend">`+CALL_STATES.map(([k,l,col])=>`<div onclick="showCalls('${k}')"><i style="background:${col}"></i>`
+      +`<span>${l}</span><b>${by[k]}</b><span class="sub">${Math.round(by[k]/n*100)}%</span></div>`).join('')+`</div></div>`
+    +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 4px 12px;font-size:12px">`
+    +`<span class="sub">${callsFreshnessHTML()}</span>`
+    +`<button class="small" style="margin-left:auto" onclick="reloadCalls()">↻ Refresh</button></div>`}
+function watchRowHTML(c,right,under){
+  return `<div class="cv-watch" onclick="jumpToCall('${cEsc(c.ticker).replace(/'/g,'')}')">`
+    +`<div style="min-width:0"><b>${isMine(c)?'⭐ ':''}${cEsc(c.ticker)}</b>`
+    +`<div class="sub">${cEsc(cShort(c.influencer))}</div></div>`
+    +callBarHTML(c)
+    +`<div style="text-align:right">${right}<div class="sub">${under}</div></div></div>`}
+let watchAll={};
+function watchCardHTML(key,title,hint,rows,row){
+  if(!rows.length)return '';
+  const shown=watchAll[key]?rows:rows.slice(0,6);
+  return `<div class="card" style="padding:14px 14px 6px"><div class="cv-h">${title} <span class="sub">${rows.length}</span></div>`
+    +`<div class="sub" style="font-size:11.5px;margin:-4px 0 6px">${hint}</div>`+shown.map(row).join('')
+    +(rows.length>6?`<div class="cv-more" onclick="watchAll['${key}']=!watchAll['${key}'];renderCalls()">${watchAll[key]?'Show less':'Show all '+rows.length}</div>`:'')+`</div>`}
 function callsHighlightsHTML(){
-  const resolved=calls.filter(c=>isWin(c)||isLoss(c));
-  const live=calls.filter(c=>pctOf(c)!=null&&!isWin(c)&&!isLoss(c)).sort((a,b)=>pctOf(b)-pctOf(a));
-  let out='';
-  if(resolved.length){
-    const chips=resolved.slice(0,12).map(c=>{
-      const w=isWin(c);
-      const what=(w?'\u{1F3AF} '+callStatusLabel(c.status).replace('\u{1F3AF} ',''):'⛔ stop-loss')
-        +' at '+fmt(parseFloat(c.resolved_price))+(c.resolved_date?' · '+dayIST(c.resolved_date):'');
-      return callChipHTML(c,`<b style="color:${w?'var(--armed)':'var(--crimson)'}">${cEsc(what)}</b>`)}).join('');
-    out+=`<div class="card"><div class="sub" style="font-size:11.5px;letter-spacing:.05em;margin-bottom:8px">`
-      +`RESOLVED, LOCKED IN (whichever came first stays)${resolved.length>12?' · showing 12 of '+resolved.length:''}</div>`
-      +`<div class="cv-ctrl">${chips}</div></div>`}
-  if(live.length>=4){
-    const best=live.slice(0,3),worst=live.slice(-3).reverse();
-    out+=`<div class="card"><div class="sub" style="font-size:11.5px;letter-spacing:.05em;margin-bottom:8px">BEST AND WORST OPEN CALLS RIGHT NOW</div>`
-      +`<div class="cv-ctrl" style="margin-bottom:8px">${best.map(c=>callChipHTML(c)).join('')}</div>`
-      +`<div class="cv-ctrl">${worst.map(c=>callChipHTML(c)).join('')}</div></div>`}
-  return out}
+  const mineFirst=f=>(a,b)=>(isMine(b)-isMine(a))||f(a,b);
+  const near=calls.filter(isNear).sort(mineFirst((a,b)=>nextTarget(a).away-nextTarget(b).away));
+  const back=calls.filter(c=>callState(c)==='back').sort(mineFirst((a,b)=>(givenBack(a)||0)-(givenBack(b)||0)));
+  const week=Date.now()-7*864e5;
+  const fresh=calls.filter(c=>(isWin(c)||isLoss(c))&&new Date(c.resolved_date+'T23:59:00+05:30').getTime()>=week)
+    .sort(mineFirst((a,b)=>String(b.resolved_date).localeCompare(String(a.resolved_date))));
+  const pct=c=>`<b style="color:${pctCol(pctOf(c))}">${fmtPct(pctOf(c))}</b>`;
+  return `<div class="cv-cols">`
+    +watchCardHTML('near','\u{1F525} Close to a target','Within 5% of the next one. ⭐ marks stocks you own.',near,
+      c=>watchRowHTML(c,`<b style="color:var(--fired)">${nextTarget(c).away.toFixed(1)}% to T${nextTarget(c).n}</b>`,fmtPct(pctOf(c))+' since call'))
+    +watchCardHTML('back','↩️ Hit, then fell back','Biggest drop from the high since the call.',back,
+      c=>watchRowHTML(c,`<b style="color:var(--fired)">${givenBack(c)==null?'—':givenBack(c).toFixed(0)+'%'} off high</b>`,fmtPct(pctOf(c))+' since call'))
+    +watchCardHTML('fresh','\u{1F195} Hit in the last 7 days','Targets and stop-losses reached this week.',fresh,
+      c=>watchRowHTML(c,pct(c),callStatusLabel(c.status)+' · '+dayIST(c.resolved_date)))
+    +`</div>`}
 
 // ---- who is actually good: leaderboard + share ----
+let callsRule='held';
+try{callsRule=localStorage.getItem('alertdesk-calls-rule')||'held'}catch(e){}
+function setCallsRule(r){callsRule=r;try{localStorage.setItem('alertdesk-calls-rule',r)}catch(e){}renderCalls()}
 // Plain arithmetic on each source's own published calls. A small sample is
 // shrunk toward zero (n/(n+3)) so one lucky pick cannot top the table, and
 // anyone with fewer than 3 priced calls is marked "too early", not ranked.
@@ -3367,10 +3480,14 @@ function callBoard(){
   calls.filter(c=>c.status!=='reference').forEach(c=>{const k=c.influencer||'Unknown';if(!by.has(k))by.set(k,[]);by.get(k).push(c)});
   const rows=[...by.entries()].map(([k,m])=>{
     const pr=m.filter(c=>pctOf(c)!=null),n=pr.length;
-    const avg=avgPct(m),up=pr.filter(c=>pctOf(c)>0).length;
+    const held=avgPct(m),sold=meanOf(pr.map(retSold));
+    const ret=callsRule==='sold'?retSold:pctOf;
+    const avg=callsRule==='sold'?sold:held,up=pr.filter(c=>ret(c)>0).length;
+    const withT=pr.filter(c=>callTargets(c).length),hits=withT.filter(isWin).length;
+    const back=withT.filter(c=>callState(c)==='back').length;
     const W=m.filter(isWin).length,L=m.filter(isLoss).length;
     const sorted=pr.slice().sort((a,b)=>pctOf(b)-pctOf(a));
-    return{k,name:cShort(k),calls:m.length,n,avg,up,upPct:n?Math.round(up/n*100):null,W,L,
+    return{k,name:cShort(k),calls:m.length,n,avg,held,sold,withT:withT.length,hits,back,up,upPct:n?Math.round(up/n*100):null,W,L,
       score:avg==null?-999:avg*n/(n+3),early:n<3,best:sorted[0]||null,worst:sorted[sorted.length-1]||null,
       sebi:(m.find(c=>c.sebi_reg)||{}).sebi_reg||'',members:m}});
   const ranked=rows.filter(r=>!r.early).sort((a,b)=>b.score-a.score);
@@ -3391,38 +3508,45 @@ function callMiniBars(r){
 function callsBoardHTML(){
   const {ranked,early}=callBoard();
   if(!ranked.length&&!early.length)return '';
+  const other=callsRule==='sold'?'held':'sold';
   const row=(r,i)=>{
     const [vt,vc]=callVerdict(r);
-    return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)">`
-      +`<div style="width:24px;font-weight:700;color:var(--muted)">${i==null?'·':i+1}</div>`
-      +`<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${cEsc(r.name)}</div>`
-      +`<div class="sub" style="font-size:11px">${r.calls} calls · ${r.upPct==null?'not priced':r.upPct+'% in profit'}`
-      +`${r.W+r.L?' · '+r.W+'\u{1F3AF} '+r.L+'⛔':''}${r.sebi?' · '+cEsc(r.sebi):''}</div>`
-      +`<div class="sub" style="font-size:11px;margin-top:2px">`
-      +`${r.best?'Best '+cEsc(r.best.ticker)+' '+fmtPct(pctOf(r.best)):''}`
-      +`${r.worst&&r.worst!==r.best?' · Worst '+cEsc(r.worst.ticker)+' '+fmtPct(pctOf(r.worst)):''}</div>`
-      +callMiniBars(r)+`</div>`
-      +`<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:${pctCol(r.avg)}">${fmtPct(r.avg)}</div>`
-      +`<div style="font-size:11px;color:${vc}">${r.early?'too early':vt}</div></div></div>`};
-  return `<div class="card" style="padding:16px 18px">`
-    +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">`
-    +`<div style="flex:1;min-width:200px"><div class="sub" style="font-size:11.5px;letter-spacing:.05em">WHO IS ACTUALLY GOOD, SO FAR</div>`
-    +`<div class="sub" style="font-size:11.5px;margin-top:2px">Average move since each call, shrunk for small samples. `
-    +`Most calls are days old, so treat this as early.</div></div>`
-    +`<div class="cv-ctrl"><button class="small" onclick="shareBoard('share')">Share</button>`
+    const n=r.withT||1,alt=r[other];
+    return `<div class="cv-lead" onclick="showAnalyst('${cEnc(r.k).replace(/'/g,'%27')}')">`
+      +`<div class="rk">${i==null?'·':i<3?['\u{1F947}','\u{1F948}','\u{1F949}'][i]:i+1}</div>`
+      +`<div style="min-width:0"><div class="nm">${cEsc(r.name)}</div>`
+      +`<div class="sub" style="font-size:11px">${r.calls} call${r.calls>1?'s':''} · <span style="color:${vc}">${r.early?'too early':vt}</span></div></div>`
+      +(r.withT?`<div class="hm"><div class="cv-meter"><i style="width:${(r.hits-r.back)/n*100}%;background:var(--armed)"></i>`
+        +`<i style="width:${r.back/n*100}%;background:var(--fired)"></i></div>`
+        +`<div class="sub" style="font-size:11px">\u{1F3AF} ${r.hits} of ${r.withT}${r.back?' · ↩️ '+r.back+' fell back':''}</div></div>`
+        :`<div class="hm sub" style="font-size:11px">no targets published</div>`)
+      +`<div style="text-align:right"><div style="font-size:19px;font-weight:700;color:${pctCol(r.avg)}">${fmtPct(r.avg)}</div>`
+      +`<div class="sub" style="font-size:10.5px">${other==='held'?'held':'sold at T1'}: ${fmtPct(alt)}</div></div></div>`};
+  return `<div class="card" style="padding:16px 16px 8px">`
+    +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">`
+    +`<div style="flex:1;min-width:200px"><div class="cv-h" style="margin:0">Who is actually good?</div>`
+    +`<div class="sub" style="font-size:11.5px">Pick one rule and judge everyone by it. Tap a name for their calls.</div></div>`
+    +`<div class="cv-seg"><div class="${callsRule==='held'?'on':''}" onclick="setCallsRule('held')">If you still held</div>`
+    +`<div class="${callsRule==='sold'?'on':''}" onclick="setCallsRule('sold')">If sold at T1</div></div></div>`
+    +ranked.slice(0,callsBoardAll?ranked.length:10).map((r,i)=>row(r,i)).join('')
+    +(ranked.length>10?`<div class="cv-more" onclick="callsBoardAll=!callsBoardAll;renderCalls()">${callsBoardAll?'Show top 10 only':'Show all '+ranked.length}</div>`:'')
+    +(early.length?`<details style="border-top:1px solid var(--line)"><summary class="sub" style="cursor:pointer;padding:10px 0">`
+      +`Under 3 priced calls, not ranked (${early.length})</summary>`+early.map(r=>row(r,null)).join('')+`</details>`:'')
+    +`<div class="cv-ctrl" style="padding:10px 0"><button class="small" onclick="shareBoard('share')">Share</button>`
     +`<button class="small" onclick="shareBoard('image')">Save image</button>`
-    +`<button class="small" onclick="shareBoard('copy')">Copy text</button></div></div>`
-    +ranked.slice(0,callsBoardAll?ranked.length:8).map((r,i)=>row(r,i)).join('')
-    +(ranked.length>8?`<div class="cv-more" onclick="callsBoardAll=!callsBoardAll;renderCalls()">${callsBoardAll?'Show top 8 only':'Show all '+ranked.length+' analysts'}</div>`:'')
-    +(early.length?`<div class="sub" style="font-size:11px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)">`
-      +`TOO FEW PRICED CALLS TO RANK (under 3)</div>`+early.map(r=>row(r,null)).join(''):'')
+    +`<button class="small" onclick="shareBoard('copy')">Copy text</button>`
+    +`<span class="sub" style="font-size:11px">Small samples are pulled toward zero. Lists differ in age. Not advice.</span></div>`
     +`</div>`}
+function showAnalyst(enc){
+  const k=decodeURIComponent(enc);
+  callsSection='all';callsSearch=cShort(k);callsView='all';callsFilterStatus='all';callsLimit=40;
+  renderCalls();window.scrollTo(0,0)}
 function boardText(){
   const {ranked,early}=callBoard();
   const d=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
   const line=(r,i)=>`${i==null?'-':(i+1)+'.'} ${r.name}: ${fmtPct(r.avg)} avg, ${r.upPct==null?'n/a':r.upPct+'% in profit'}, ${r.calls} calls`
     +(r.W+r.L?`, ${r.W} target / ${r.L} SL hit`:'');
-  return `Who is actually good (${d})\n`+ranked.map(line).join('\n')
+  return `Who is actually good (${d}, ${callsRule==='sold'?'sold at first target':'still held'})\n`+ranked.map(line).join('\n')
     +(early.length?'\nToo early: '+early.map(r=>r.name+' '+fmtPct(r.avg)).join(', '):'')
     +`\nAverage move since each call, on the entry/targets each source published. Not advice.`}
 function boardCanvas(){
@@ -3435,7 +3559,7 @@ function boardCanvas(){
   g.fillStyle='#F3EDE2';g.font='700 54px sans-serif';g.fillText('Who is actually good?',50,100);
   g.fillStyle='#9AA3AD';g.font='28px sans-serif';
   const d=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-  g.fillText('Diwali 2026 stock calls, scored on their own published prices · '+d,50,148);
+  g.fillText('Stock calls, '+(callsRule==='sold'?'sold at first target':'still held')+' · '+d,50,148);
   g.fillText(calls.length+' calls · '+(ranked.length+early.length)+' analysts · avg move since each call',50,190);
   const mx=Math.max(5,...list.map(r=>Math.abs(r.avg||0)));
   list.forEach((r,i)=>{
@@ -3451,7 +3575,7 @@ function boardCanvas(){
     g.fillStyle=(r.avg||0)>=0?'#3FB27F':'#E5484D';g.fillRect(700,y+30,bw,16);
     g.font='700 34px sans-serif';g.textAlign='right';g.fillText(fmtPct(r.avg),W-60,y+54);g.textAlign='left'});
   g.fillStyle='#9AA3AD';g.font='22px sans-serif';
-  g.fillText('Small samples are shrunk toward zero. Most calls are only days old, so this is early.',50,H-74);
+  g.fillText('Small samples are shrunk toward zero. Lists differ in age.',50,H-74);
   g.fillText('Arithmetic on published calls, not a recommendation. alekhyadas.github.io/alert-desk',50,H-40);
   return cv}
 async function shareBoard(mode){
@@ -3618,8 +3742,9 @@ async function loadHistory(own,rep){
 // ---- controls ----
 function callsControlsHTML(){
   const views=[['analyst','By analyst'],['stock','By stock'],['all','All calls']];
-  const sorts=[['best','Best first'],['worst','Worst first'],['near','Nearest target'],['new','Newest'],['name','A to Z']];
-  const filters=[['all','All'],['open','○ Open'],['hit','\u{1F3AF} Target hit'],['sl','⛔ Stop-loss hit'],['reference','≡ Source notes']];
+  const sorts=[['best','Best first'],['worst','Worst first'],['near','Nearest target'],['gave','Biggest fall from high'],['new','Newest'],['name','A to Z']];
+  const filters=[['all','All'],['mine','⭐ Mine'],['near','\u{1F525} Near target'],['hit','\u{1F3AF} Target hit'],['back','↩️ Fell back'],
+    ['held','Still above'],['up','Waiting, up'],['down','Waiting, down'],['open','○ Open'],['sl','⛔ Stop-loss hit'],['reference','≡ Source notes']];
   return `<div class="card" style="padding:12px 14px">`
     +`<div class="cv-ctrl" style="margin-bottom:10px">`
     +`<input id="cq" type="search" autocomplete="off" style="flex:1;min-width:200px" value="${cEsc(callsSearch)}"`
@@ -3797,13 +3922,13 @@ function renderCalls(){
   const box=$('callsview');
   if(!box)return;
   const note=`<div class="sub" style="font-size:12px;margin:0 2px 12px">Public buy calls by named analysts and influencers, `
-    +`scored against the entry, target(s) and stop-loss <i>they</i> published. Arithmetic on their numbers, not a view of this dashboard's own.</div>`;
-  const secs=[['overview','Overview'],['leaders','Leaderboard'],['all','All calls'],['festival','Festival lists']];
+    +`scored on their own numbers (some targets are worked out from a published upside %). Not advice.</div>`;
+  const secs=[['overview','Overview'],['leaders','Who is good'],['all','All calls'],['festival','Festival lists']];
   const nav=`<div class="cv-seg" style="margin:0 0 12px;display:flex;overflow-x:auto">`
     +secs.map(([k,l])=>`<div class="${callsSection===k?'on':''}" style="flex:1;text-align:center;white-space:nowrap" onclick="setCallsSection('${k}')">${l}</div>`).join('')+`</div>`;
   let body='';
   if(!calls.length&&callsSection!=='all')callsSection='all';
-  if(callsSection==='overview')body=callsHeroHTML()+callsNewHTML()+callsHighlightsHTML();
+  if(callsSection==='overview')body=callsHeroHTML()+callsHighlightsHTML()+callsNewHTML();
   else if(callsSection==='leaders')body=callsBoardHTML();
   else if(callsSection==='festival')body=fhHTML()+festivalSectionHTML();
   else body=callsControlsHTML()+'<div id="callsbody"></div>'+callsAddFormHTML();
