@@ -589,7 +589,11 @@ function hdrs(){return{'Authorization':'Bearer '+cfg.token,'Accept':'application
 function b64enc(s){return btoa(unescape(encodeURIComponent(s)))}
 function b64dec(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,''))))}
 
-async function gh(path,opts){const r=await fetch(API+path,Object.assign({headers:hdrs(),cache:'no-store'},opts||{}));
+// Requests started ahead of time by loadAll(), each handed out once.
+const early=new Map();
+async function gh(path,opts){
+  if(!opts&&early.has(path)){const q=early.get(path);early.delete(path);return q}
+  const r=await fetch(API+path,Object.assign({headers:hdrs(),cache:'no-store'},opts||{}));
   if(r.status===404)return null;
   if(!r.ok)throw new Error('GitHub API '+r.status+' on '+path);
   return r.json()}
@@ -2928,6 +2932,15 @@ function addAlert(){
 
 async function loadAll(){
   const own=cfg.owner,rep=cfg.repo;
+  // Ask for every file at once. One after another took over ten seconds; the
+  // code below still reads them in the same order, with the same error handling.
+  early.clear();
+  ['contents/holdings.csv','contents/alerts_state.json','contents/digest.json','contents/research.json',
+   'contents/influencer_calls.json','contents/festival_history.json','contents/insights.json',
+   'contents/live_prices.json','contents/concalls.json','contents/influencer_calls.csv',
+   'contents/portfolio_history.csv','actions/workflows/alerts.yml/runs?per_page=1'].forEach(f=>{
+    const path=`/repos/${own}/${rep}/${f}`,q=gh(path);
+    q.catch(()=>{});early.set(path,q)});
   const csv=await gh(`/repos/${own}/${rep}/contents/holdings.csv`);
   if(!csv)throw new Error('holdings.csv not found in the repo');
   csvSha=csv.sha; alerts=parseCSV(b64dec(csv.content));
