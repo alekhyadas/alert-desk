@@ -438,17 +438,20 @@
   <h2 style="font-size:17px">Connect to your repo</h2>
   <p class="sub" style="margin-top:6px">One-time setup. The token stays in this
     browser only (localStorage) and talks directly to GitHub, nothing in between.</p>
-  <label>GitHub username</label><input id="cfg-owner" placeholder="alekhyadas" autocapitalize="off">
-  <label>Repository</label><input id="cfg-repo" value="stock-alerts" autocapitalize="off">
-  <label>Fine-grained personal access token</label>
-  <input id="cfg-token" type="password" placeholder="github_pat_...">
-  <details style="margin-top:8px"><summary>How to create the token</summary>
-    <p class="sub" style="margin-top:6px">GitHub &gt; Settings &gt; Developer settings &gt;
-    Personal access tokens &gt; Fine-grained tokens &gt; Generate new token.
-    Repository access: Only select repositories, pick stock-alerts.
-    Permissions: Contents = Read and write, Actions = Read-only.
-    Set an expiry you're comfortable with, then paste the token here.</p></details>
-  <div style="margin-top:12px"><button class="primary" onclick="connect()">Connect</button></div>
+  <!-- A real form with username + current-password, so the browser's password
+       manager saves the token once and fills it back in after that. -->
+  <form onsubmit="connect();return false">
+  <label>GitHub username</label><input id="cfg-owner" name="username" autocomplete="username" value="alekhyadas" autocapitalize="off">
+  <label>Token (paste once, then press Save when your browser asks)</label>
+  <input id="cfg-token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_...">
+  <details style="margin-top:8px"><summary>No token? Make one</summary>
+    <p class="sub" style="margin-top:6px"><a target="_blank" rel="noopener"
+    href="https://github.com/settings/personal-access-tokens/new?name=alert-desk&amp;contents=write&amp;actions=write">Open GitHub's token page</a>
+    (the name and permissions are filled in). Under Repository access, pick only stock-alerts,
+    then Generate, copy and paste it above.</p>
+    <label>Repository</label><input id="cfg-repo" value="stock-alerts" autocomplete="off" autocapitalize="off"></details>
+  <div style="margin-top:12px"><button class="primary" type="submit">Connect</button></div>
+  </form>
   <p id="setup-err" class="sub err"></p>
 </div>
 
@@ -3001,6 +3004,8 @@ async function saveAll(){
 async function connect(){
   cfg={owner:$('cfg-owner').value.trim(),repo:$('cfg-repo').value.trim(),
     token:$('cfg-token').value.trim()};
+  // an old saved login can fill the repository name in as the username
+  if(cfg.owner===cfg.repo)cfg.owner=$('cfg-owner').value='alekhyadas';
   if(!cfg.owner||!cfg.repo||!cfg.token){$('setup-err').textContent='All three fields are required.';return}
   try{await loadAll();
     localStorage.setItem('alertdesk',JSON.stringify(cfg));
