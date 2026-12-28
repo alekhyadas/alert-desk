@@ -430,9 +430,20 @@
     style="margin-left:auto;font-size:15px;font-weight:700">Aa</button>
   <button id="privbtn" class="ib" title="Hide amounts" aria-label="Toggle privacy"
     onclick="togglePrivacy()"></button>
+  <button class="small" id="signinbtn" style="display:none" onclick="showSignin()">🔗 Sign-in link</button>
   <div id="runline">Not connected</div>
   <button class="small" id="refreshdata" onclick="refreshPublishedData()" title="Read the latest published portfolio and calls; this does not start a GitHub job">↻ Refresh data</button>
 </header>
+
+<div class="card" id="signinbox" style="display:none">
+  <h2 style="font-size:17px">Sign in without typing the token</h2>
+  <p class="sub" style="margin-top:6px">Drag this to your bookmarks bar:
+    <a id="signinlink" style="font-weight:600">Alert Desk sign-in</a><br>
+    Or copy the link and open it on your other phone or computer. Opening it signs that browser in.</p>
+  <p class="sub" style="margin-top:6px;color:var(--fired)">⚠ This link is your key. Anyone who has it gets in, so do not forward it to anyone.</p>
+  <div style="margin-top:10px"><button class="primary" onclick="copySignin()">Copy link</button>
+    <button class="small" onclick="$('signinbox').style.display='none'">Close</button></div>
+</div>
 
 <div class="card" id="setup">
   <h2 style="font-size:17px">Connect to your repo</h2>
@@ -3009,7 +3020,8 @@ async function connect(){
   if(!cfg.owner||!cfg.repo||!cfg.token){$('setup-err').textContent='All three fields are required.';return}
   try{await loadAll();
     localStorage.setItem('alertdesk',JSON.stringify(cfg));
-    $('setup').style.display='none';$('app').style.display='';}
+    $('setup').style.display='none';$('app').style.display='';
+    $('signinbtn').style.display='';}
   catch(e){$('setup-err').textContent=e.message+
     '. Check the username, repo name, and that the token has Contents read-write on this repo.'}}
 
@@ -4342,11 +4354,30 @@ async function doAsk(){
 
 function forget(){localStorage.removeItem('alertdesk');localStorage.removeItem('geminikey');location.reload()}
 
-(function init(){
+// --- sign-in link -----------------------------------------------------------
+// The token travels after the # of the address, which a browser never sends to
+// any server. The link carries only the token: the repository is fixed, so a
+// link made by someone else cannot point this page at their own data.
+function signinURL(){return location.origin+location.pathname+'#signin='+cfg.token}
+function showSignin(){
+  $('signinlink').href=signinURL();
+  $('signinbox').style.display='';window.scrollTo(0,0)}
+async function copySignin(){
+  try{await navigator.clipboard.writeText(signinURL());toast('Copied. Keep it to yourself.')}
+  catch(e){toast('Could not copy: '+(e.message||e),true)}}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#signin='))location.reload()});
+
+(async function init(){
+  const linked=location.hash.match(/^#signin=([A-Za-z0-9_]+)$/);
+  // take the token out of the address bar before anything else happens
+  if(location.hash.startsWith('#signin='))window.history.replaceState(null,'',location.pathname+location.search);
+  const fill=c=>{$('cfg-owner').value=c.owner;$('cfg-repo').value=c.repo;$('cfg-token').value=c.token};
+  if(linked){
+    fill({owner:'alekhyadas',repo:'stock-alerts',token:linked[1]});
+    await connect();
+    if($('setup').style.display==='none')return}
   const saved=localStorage.getItem('alertdesk');
-  if(saved){cfg=JSON.parse(saved);
-    $('cfg-owner').value=cfg.owner;$('cfg-repo').value=cfg.repo;$('cfg-token').value=cfg.token;
-    connect()}
+  if(saved){fill(JSON.parse(saved));connect()}
 })();
 </script>
 </body>
