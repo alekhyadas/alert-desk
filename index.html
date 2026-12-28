@@ -446,6 +446,13 @@
     <button class="small" onclick="$('signinbox').style.display='none'">Close</button></div>
 </div>
 
+<div class="card" id="signingin" style="display:none" role="status">
+  <h2 style="font-size:17px">⏳ Signing you in…</h2>
+  <p class="sub" style="margin-top:6px">Loading your stocks and calls. This can take 20 seconds.
+    You do not need to type anything.</p>
+  <p class="sub" style="margin-top:8px"><a href="#" onclick="$('signingin').style.display='none';$('setup').style.display='';return false">Stuck? Show the sign-in box</a></p>
+</div>
+
 <div class="card" id="setup">
   <h2 style="font-size:17px">Connect to your repo</h2>
   <p class="sub" style="margin-top:6px">One-time setup. The token stays in this
@@ -3026,11 +3033,15 @@ async function connect(){
   // an old saved login can fill the repository name in as the username
   if(cfg.owner===cfg.repo)cfg.owner=$('cfg-owner').value='alekhyadas';
   if(!cfg.owner||!cfg.repo||!cfg.token){$('setup-err').textContent='All three fields are required.';return}
+  // while loading, say so: an empty sign-in box looks like being signed out
+  $('setup-err').textContent='';$('setup').style.display='none';
+  $('signingin').style.display='';$('runline').textContent='Signing in…';
   try{await loadAll();
     localStorage.setItem('alertdesk',JSON.stringify(cfg));
-    $('setup').style.display='none';$('app').style.display='';
+    $('signingin').style.display='none';$('setup').style.display='none';$('app').style.display='';
     $('signinbtn').style.display='';}
-  catch(e){$('setup-err').textContent=e.message+
+  catch(e){$('signingin').style.display='none';$('setup').style.display='';
+    $('runline').textContent='Not connected';$('setup-err').textContent=e.message+
     '. Check the username, repo name, and that the token has Contents read-write on this repo.'}}
 
 function bulkImport(){
