@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1114">
+<meta name="theme-color" content="#1d2bd8">
 <title>Alert Desk</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,32 +11,23 @@
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Alert%20Desk%22%2C%22short_name%22%3A%22Alert%20Desk%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230E1114%22%2C%22theme_color%22%3A%22%230E1114%22%2C%22start_url%22%3A%22.%22%7D">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230E1114'/%3E%3Ctext x='90' y='122' font-family='Segoe UI,sans-serif' font-size='96' font-weight='700' fill='%23E8505B' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* Surfaces are neutral slate, not tinted. A permanently reddish page in
-       a portfolio app carries loss semantics all day and, worse, flattens
-       the signal: when everything is red, red stops meaning anything.
-       Crimson survives only as the brand accent (logo, active tab), which
-       keeps this recognisably the same product as the emails without
-       painting the background with it. */
-    --ink:#0E1114; --panel:#171B1F; --panel2:#1E242A; --line:#2C343B;
-    --paper:#E9EDF1; --muted:#94A0AB;
-    --crimson:#F0616B; --crimson-deep:#B93B45;
-    /* Both semantic colours cleared 4.5:1 against --panel when checked. */
-    --armed:#4ECB8D; --armed-bg:rgba(78,203,141,.14);
-    --fired:#F0B44C; --fired-bg:rgba(240,180,76,.14);
-    --loss-bg:rgba(240,97,107,.14);
-    --brand:#E8505B; --paused:#6E7A85;
-    --mono:ui-monospace,'Cascadia Code','Segoe UI Mono',Consolas,monospace;
-    /* Figures are set in the system UI sans with tabular figures rather than
-       in a monospace face. Monospace reads as a terminal; every serious
-       broker app sets money in a proportional sans with fixed-width digits,
-       which aligns columns without looking like a log file. */
-    --num:system-ui,-apple-system,'Segoe UI Variable Display','Segoe UI',
-      Roboto,sans-serif;
-    --lift:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
-    --r:14px;
+    color-scheme:light dark;
+    --ink:light-dark(#fff,#0f1019); --panel:light-dark(#fff,#0f1019);
+    --panel2:light-dark(#f3f4f8,#1a1b28); --line:light-dark(#e6e7ee,#262839);
+    --paper:light-dark(#12131a,#f1f2f7); --muted:light-dark(#5f6373,#a0a4b6);
+    /* --crimson means a loss. The accent is --brand / --link. */
+    --crimson:light-dark(#b8301c,#ff8f7a); --crimson-deep:light-dark(#b8301c,#c3442f);
+    --armed:light-dark(#0a6b3d,#5fd391); --armed-bg:light-dark(#e8f6ec,#15301f);
+    --fired:light-dark(#8a5300,#f2a93b); --fired-bg:light-dark(#fdf0d9,#3a2c10);
+    --loss-bg:light-dark(#fbdfda,#481d16);
+    --brand:#1d2bd8; --link:light-dark(#1d2bd8,#97a2ff); --paused:light-dark(#8b8f9e,#6e7285);
+    --head:'Anek Latin','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+    --mono:var(--head); --num:var(--head);
+    --lift:0 8px 24px -12px rgba(0,0,0,.35);
+    --r:16px;
   }
   .n,.num,.trigger,.mast .pl,.wrow .cost,.wrow .qty,.wrow .pl,.wrow .val,
   table.pk td.num,.taxrow span:last-child{
@@ -44,24 +35,9 @@
     letter-spacing:-.01em}
   *{box-sizing:border-box;margin:0}
   body{background:var(--ink);color:var(--paper);
-    font:15px/1.5 'Segoe UI',system-ui,sans-serif;
+    font:15px/1.45 var(--head);font-variant-numeric:tabular-nums;
     padding:max(14px,env(safe-area-inset-top)) 14px 90px}
-  /* A 760px column stranded in a 1440px window wastes two thirds of a
-     desktop screen. Wide viewports get a two-column shell: the portfolio
-     summary parks in a sticky rail on the left while the list scrolls. */
-  @media(min-width:1080px){
-    body{max-width:1280px!important}
-    #shell{display:grid;grid-template-columns:380px minmax(0,1fr);
-      gap:20px;align-items:start}
-    #rail{position:sticky;top:14px}
-    #tabs{top:0}
-    .alertgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .alertgrid>.card{margin-bottom:0}
-  }
-  @media(min-width:1500px){
-    .alertgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  }
-  h1,h2,.brand{font-family:'Bricolage Grotesque',sans-serif}
+  h1,h2,.brand{font-family:var(--head)}
   header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
   .brand{font-size:26px;font-weight:700;letter-spacing:-.02em}
   .brand em{color:var(--crimson);font-style:normal}
@@ -81,7 +57,7 @@
   .alert .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   /* The ticker is the focal point, so it gets the size and the weight while
      the exchange badge recedes to a quiet label. */
-  .tk{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:21px;
+  .tk{font-family:var(--head);font-weight:700;font-size:21px;
     letter-spacing:-.015em;line-height:1.1}
   .card.alert{padding:20px}
   .condlist{margin-top:2px}
@@ -127,9 +103,10 @@
   /* One scrollable row each. Wrapping these turned nine tabs and six sort
      buttons into five stacked rows, which is 400px of a phone screen spent
      on chrome before a single holding appears. */
+  #work{min-width:0}
   #tabs,#sortbar,#filterbar{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
-    margin:0 -14px;padding:8px 14px}
+    margin:0 -20px;padding:8px 20px}
   #tabs::-webkit-scrollbar,#sortbar::-webkit-scrollbar,
   #filterbar::-webkit-scrollbar{display:none}
   #tabs{position:sticky;top:0;z-index:5;background:var(--ink);gap:2px;
@@ -148,7 +125,7 @@
   .wrow{display:flex;align-items:center;gap:10px;padding:8px 12px;
     border-bottom:1px solid var(--line)}
   .wrow:last-child{border-bottom:0}
-  .wrow .tkn{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;
+  .wrow .tkn{font-family:var(--head);font-weight:700;font-size:14px;
     min-width:104px}
   .wrow .meta{font-size:11.5px;color:var(--muted);flex:1}
   .wrow .cost{font-family:var(--mono);font-size:12.5px;color:var(--muted);min-width:150px}
@@ -193,14 +170,14 @@
     line-height:1.5;white-space:pre-wrap}
   .msg.me{background:var(--panel2);border:1px solid var(--line)}
   .msg.ai{background:var(--ink);border:1px solid var(--line)}
-  .msg.err{background:var(--ink);border:1px solid var(--crimson-deep);color:#F09A9A}
+  .msg.err{background:var(--ink);border:1px solid var(--crimson-deep);color:var(--crimson)}
   .searchwrap input{flex:1}
   .mast{background:
       radial-gradient(120% 140% at 0% 0%,rgba(232,80,91,.10),transparent 58%),
       linear-gradient(160deg,var(--panel2),var(--panel));
     border:1px solid var(--line);border-radius:18px;padding:20px;
     margin-bottom:12px;box-shadow:var(--lift)}
-  .mast .big{font-family:'Bricolage Grotesque',sans-serif;font-size:40px;
+  .mast .big{font-family:var(--head);font-size:40px;
     font-weight:700;letter-spacing:-.03em;line-height:1.05;
     font-variant-numeric:tabular-nums lining-nums}
   .mast .pl{font-size:16px;margin-left:10px;font-weight:600}
@@ -216,13 +193,13 @@
     border-bottom:1px solid var(--line)}
   .ev:last-child{border-bottom:0}
   .ev .dot{font-size:14px;line-height:1.3}
-  .ev b{font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px}
+  .ev b{font-family:var(--head);font-size:13.5px}
   .taxrow{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0}
   .taxrow span:last-child{font-family:var(--mono)}
   details.fold summary{list-style:none;cursor:pointer;font-size:11px;
     letter-spacing:.06em;color:var(--muted)}
   details.fold summary::-webkit-details-marker{display:none}
-  .grouphdr{font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:600;
+  .grouphdr{font-family:var(--head);font-size:13px;font-weight:600;
     color:var(--crimson);padding:10px 12px 4px;letter-spacing:.02em}
   #savebar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--ink) 30%);
     padding:18px 14px calc(14px + env(safe-area-inset-bottom));display:none;gap:10px;
@@ -231,7 +208,7 @@
   #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);
     background:var(--panel2);border:1px solid var(--line);border-radius:10px;
     padding:10px 16px;font-size:14px;display:none;max-width:92vw;z-index:9}
-  .ttl{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;
+  .ttl{font-family:var(--head);font-size:17px;
     font-weight:700;letter-spacing:-.01em}
   .planline{display:flex;justify-content:space-between;align-items:baseline;
     gap:12px;padding:5px 0;font-size:13.5px}
@@ -338,11 +315,9 @@
      sentence is additive, not a replacement. */
   .comfort-only{display:none}
   body.comfort .comfort-only{display:block}
-  .err{color:#F09A9A}
+  .err{color:var(--crimson)}
   details summary{cursor:pointer;color:var(--muted);font-size:13px}
-  a{color:var(--crimson)}
-  @media(min-width:700px){body{max-width:760px;margin:0 auto}}
-  @media(min-width:1080px){body{margin:0 auto}}
+  a{color:var(--link)}
   @media(prefers-reduced-motion:no-preference){
     .card{transition:border-color .15s}
     .card.dirty{border-color:var(--crimson-deep)}
@@ -356,7 +331,7 @@
   .cv-row{display:grid;grid-template-columns:minmax(90px,130px) 104px minmax(0,1fr) minmax(120px,200px) 130px;
     align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px}
   .cv-row:hover{background:var(--panel2)}
-  .cv-row .tk2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;
+  .cv-row .tk2{font-family:var(--head);font-weight:700;font-size:15.5px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cv-bar{height:6px;border-radius:3px;background:var(--line);position:relative}
   .cv-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
@@ -420,20 +395,129 @@
     .cv-row .cv-lv,.cv-row .cv-ladder{grid-column:1/-1}
     .cv-row>div:last-child{grid-column:1/-1;text-align:left!important}
   }
+  /* ===== Fund Desk style: blue summary, open sections, bottom bar ===== */
+  body{max-width:1080px;margin:0 auto;padding:0 20px 104px;-webkit-font-smoothing:antialiased}
+  h1,h2,.brand{font-family:var(--head)}
+  header{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;background:var(--brand);color:#fff;
+    margin:0 -20px 14px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 20px}
+  body[data-hero="1"] header{margin-bottom:0;padding-bottom:0}
+  .brand{font-size:18px;font-weight:650;letter-spacing:0;flex:1}
+  .brand em{color:inherit;font-style:normal}
+  header .ib{color:#fff;width:42px;height:42px;font-size:19px;background:transparent;border:0}
+  header .ib:hover{background:#ffffff22;color:#fff}
+  body.privacy header #privbtn{color:#fff}
+  .modeseg{display:none!important}
+  button{background:var(--panel2);border:0;border-radius:12px;font-weight:600}
+  button.primary{background:var(--brand);color:#fff}
+  button.small{border-radius:10px}
+  input,select{background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:11px 13px}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--link)}
+  .card{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 0}
+  .card h2{font-size:21px!important;letter-spacing:-.01em}
+  #setup,#signingin,#signinbox{background:var(--panel2);border:0;border-radius:20px;padding:20px}
+  #setup input{background:var(--ink)}
+  .card.alert{padding:18px 0}
+  @media(min-width:760px){.alertgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+    .alertgrid>.card{margin-bottom:0}}
+  .tab{border:0;background:var(--panel2);font-weight:600}
+  .tab.on,.tab.on:hover{background:var(--paper);color:var(--ink)}
+  .vtab.on{border-bottom-color:var(--link)}
+  .grouphdr,.cv-more{color:var(--link)}
+  .jump:hover{color:var(--link);border-bottom-color:var(--link)}
+  .note,.condrow .sub,.warn{overflow-wrap:anywhere}
+  .card,.condlist,.condrow{min-width:0}
+  .ib:focus-visible{outline-color:var(--link)}
+
+  .hero{background:var(--brand);color:#fff;margin:0 -20px;padding:18px 20px 22px}
+  .hero h1{font-size:54px;line-height:1;font-weight:700;font-stretch:88%;letter-spacing:-.025em;margin:2px 0 8px}
+  .hero p{line-height:1.5}
+  .hero .dim{color:#cdd2ff}
+  .hero .ahead{font-size:18px;font-weight:600;line-height:1.35;margin-top:16px}
+  .hero a{color:#fff;text-decoration:underline;cursor:pointer}
+  .mast{border:0;border-radius:0;box-shadow:none;background:var(--brand);margin-bottom:0}
+  .mast .big{display:block;font-size:54px;font-stretch:88%;margin:2px 0 8px;line-height:1}
+  .mast .gain{display:block;font-weight:650;font-size:17px}
+  .mast .sub2{color:#cdd2ff;font-size:14px}
+  .hero .weight{height:10px;background:#0f1bb0;margin-top:18px;gap:2px}
+  .hero .weight .up{background:#6fe0a0}.hero .weight .dn{background:#ff9d8a}.hero .weight .flat{background:#cdd2ff}
+  .hero .wkey{justify-content:space-between;font-size:14px;color:#dfe2ff;margin-top:8px}
+  .hero .wkey b{display:block;font-size:20px;color:#fff;font-weight:650}
+  .hero .wkey>span:last-child{text-align:right}
+  @media(min-width:800px){header{margin-top:14px;border-radius:22px;padding-bottom:10px}
+    body[data-hero="1"] header{border-radius:22px 22px 0 0;padding-bottom:0}
+    .hero,.mast{border-radius:0 0 22px 22px}}
+  #livebar>div{margin:8px 0 0!important;flex-wrap:nowrap!important}
+  #livebar button{margin-left:auto;background:none;color:var(--link);padding:6px 0;min-height:0;white-space:nowrap}
+
+  .sec{padding:30px 0 4px}
+  .sec>h2{font-size:22px;line-height:1.15;letter-spacing:-.01em;margin-bottom:4px}
+  .sec>p{color:var(--muted);margin-bottom:12px}
+  .lrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .lrow:last-child{border-bottom:0}
+  .lrow .ico{font-size:19px;width:24px;text-align:center;flex:none}
+  .lrow .g{flex:1;min-width:0}.lrow .g b{display:block;font-size:16px;line-height:1.3}
+  .lrow .g span{color:var(--muted);font-size:14px}
+  .lrow .r{text-align:right;white-space:nowrap;font-weight:650}
+  .look{background:var(--fired-bg);margin:16px -20px 0;padding:18px 20px 6px}
+  .look h2{font-size:22px}
+  .look .lrow{border-color:light-dark(#f1dcb4,#57431b)}
+  .look .more{display:block;width:100%;background:none;color:var(--link);padding:12px 0;text-align:left}
+  @media(min-width:800px){.look{margin:16px 0 0;border-radius:20px}}
+  .map{position:relative;height:380px;margin:0 -20px}
+  @media(min-width:800px){.map{margin:0;height:340px}}
+  .map button{position:absolute;overflow:hidden;padding:6px 5px;border:1.5px solid var(--ink);border-radius:0;
+    line-height:1.12;font-weight:600;font-size:11.5px;display:flex;flex-direction:column;justify-content:space-between;
+    text-align:left;min-height:0}
+  .map button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+  .map button b{font-weight:700;font-size:15px}
+  .map .huge{font-size:21px;padding:14px 16px}.map .huge b{font-size:44px;line-height:.9}
+  .f0{background:light-dark(#0a6b3d,#12844b)!important;color:#fff!important}
+  .f1{background:#7cc48b!important;color:#06331a!important}
+  .f2{background:#f2a93b!important;color:#382200!important}
+  .f3{background:#c8321f!important;color:#fff!important}
+  .f4{background:#c3c7d4!important;color:#20222c!important}
+  .swatch{width:14px;height:14px;border-radius:4px;flex:none}
+  .track{height:9px;border-radius:5px;background:var(--panel2);margin-top:7px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:5px}
+  .homecols{display:grid;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:900px){.homecols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 36px}}
+
+  body[data-view="home"] .v-stocks,body[data-view="home"] .v-more,
+  body[data-view="stocks"] .v-home,body[data-view="stocks"] .v-more,
+  body[data-view="more"] .v-home,body[data-view="more"] .v-stocks{display:none}
+  body[data-view="stocks"] #work{padding-top:4px}
+  .setrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+  .setrow:last-child{border-bottom:0}.setrow>span{flex:1;min-width:0}
+  #runline{font-size:14px}
+  #navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1080px;display:flex;
+    background:var(--ink);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  #navbar button{flex:1;background:none;border-radius:0;padding:9px 0 8px;font-size:13px;color:var(--muted);
+    display:grid;justify-items:center;gap:3px;font-weight:600}
+  #navbar button.on{color:var(--link)}
+  #navbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #savebar{bottom:calc(61px + env(safe-area-inset-bottom))}
+  #bulkdock{bottom:calc(76px + env(safe-area-inset-bottom))}
+
+  /* calls page */
+  .cv-seg{border:0;border-radius:12px;background:var(--panel2);padding:3px;gap:3px}
+  .cv-seg{scrollbar-width:none}.cv-seg::-webkit-scrollbar{display:none}
+  .cv-seg div{background:transparent;border-radius:9px;font-weight:600;font-size:14px}
+  .cv-seg div.on{background:var(--ink);color:var(--paper);box-shadow:0 1px 3px #0003}
+  .cv-h{font-size:21px;letter-spacing:-.01em}
+  .cv-tile{background:var(--panel2);border:0}
+  .cv-chip{border:0;border-radius:22px}
+  .cv-cols{gap:0 36px}
+  .cv-cols>.card,#callsview .card{padding-left:0!important;padding-right:0!important}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Alert <em>Desk</em></div>
-  <div class="modeseg" id="modeseg"><div id="m-port" onclick="setMode('portfolio')">&#128188; Portfolio</div><div id="m-calls" onclick="setMode('calls')">&#128227; Calls</div></div>
-  <button id="comfortbtn" class="ib" title="Larger text and buttons"
-    aria-label="Toggle comfort mode" onclick="toggleComfort()"
-    style="margin-left:auto;font-size:15px;font-weight:700">Aa</button>
+  <div class="modeseg" id="modeseg"><div id="m-port"></div><div id="m-calls"></div></div>
   <button id="privbtn" class="ib" title="Hide amounts" aria-label="Toggle privacy"
     onclick="togglePrivacy()"></button>
-  <button class="small" id="signinbtn" style="display:none" onclick="showSignin()">🔗 Sign-in link</button>
-  <div id="runline">Not connected</div>
-  <button class="small" id="refreshdata" onclick="refreshPublishedData()" title="Read the latest published portfolio and calls; this does not start a GitHub job">↻ Refresh data</button>
+  <button class="ib" id="refreshdata" onclick="refreshPublishedData()" aria-label="Refresh data"
+    title="Read the latest published portfolio and calls; this does not start a GitHub job">↻</button>
 </header>
 
 <div class="card" id="signinbox" style="display:none">
@@ -477,12 +561,34 @@
 <div id="app" style="display:none">
  <div id="callsview" style="display:none"></div>
  <div id="shell">
-  <div id="rail">
-  <div id="livebar"></div>
+  <div class="v-home">
+   <div id="masthead"></div>
+   <div id="livebar"></div>
+   <div id="attention"></div>
+   <div class="homecols"><div id="treemap"></div><div id="movers"></div></div>
+   <div id="perfcard"></div>
+  </div>
+  <div class="v-stocks" id="work">
+  <div class="searchwrap">
+    <input id="q" placeholder="Find a stock, account or note" oninput="render()"
+      autocomplete="off" type="search">
+    <button id="qx" class="qclear" aria-label="Clear search"
+      onclick="$('q').value='';$('q').focus();render()">&times;</button>
+  </div>
+  <div id="tabs"></div>
+  <div id="filterbar"></div>
+  <div id="sortbar"></div>
+  <div id="sorts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center"></div>
+  <div id="list"></div>
+  </div>
+  <div class="v-more">
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="setrow"><span id="runline">Not connected</span></div>
+    <div class="setrow"><span>Larger text and buttons</span><button id="comfortbtn" class="small" aria-label="Toggle comfort mode" onclick="toggleComfort()">Aa</button></div>
+    <div class="setrow" id="signinrow"><span>Sign in on another phone or computer</span><button class="small" id="signinbtn" style="display:none" onclick="showSignin()">🔗 Sign-in link</button></div>
+  </div>
   <div id="digestcard"></div>
-  <div id="masthead"></div>
-  <div id="perfcard"></div>
-  <div id="attention"></div>
   <div id="taxcard"></div>
   <div id="chatcard" class="card">
     <details class="fold" id="chatfold">
@@ -498,19 +604,6 @@
       </div>
     </details>
   </div>
-  </div>
-  <div id="work">
-  <div class="searchwrap">
-    <input id="q" placeholder="Find a stock, account or note" oninput="render()"
-      autocomplete="off" type="search">
-    <button id="qx" class="qclear" aria-label="Clear search"
-      onclick="$('q').value='';$('q').focus();render()">&times;</button>
-  </div>
-  <div id="tabs"></div>
-  <div id="filterbar"></div>
-  <div id="sortbar"></div>
-  <div id="sorts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center"></div>
-  <div id="list"></div>
   <div class="card">
     <h2 style="font-size:16px">Smart add</h2>
     <p class="sub" style="margin-top:6px">Type it in plain words, e.g. "RELIANCE 5% up from 1000"
@@ -570,6 +663,7 @@
   </div>
   </div>
  </div>
+ <nav id="navbar"><button id="nav-home" onclick="setView('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</button><button id="nav-stocks" onclick="setView('stocks')"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Stocks</button><button id="nav-calls" onclick="setView('calls')"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l8 5V5L7 10H4zM19 9a4 4 0 010 6"/></svg>Calls</button><button id="nav-more" onclick="setView('more')"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>More</button></nav>
 </div>
 
 <div id="bulkdock"></div>
@@ -1188,6 +1282,7 @@ let bulkSel=new Set();
 // current view, which is the common case on the Alerts tab.
 function focusCard(tk){
   let el=document.getElementById('card-'+tk);
+  setView('stocks');el=document.getElementById('card-'+tk);
   if(!el){
     setTab('all'); $('q').value=tk; render();
     el=document.getElementById('card-'+tk);
@@ -1621,7 +1716,7 @@ function renderNews(){
     + shown.slice(0,60).map(i=>`
       <a class="card newsrow" href="${i.link||'#'}" ${i.link?'target="_blank" rel="noopener"':''}>
         <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
-          <b style="font-family:'Bricolage Grotesque',sans-serif">${i.tk}</b>
+          <b style="font-family:var(--head)">${i.tk}</b>
           <span class="ex" style="color:${TONE[i.tone][1]};border-color:${TONE[i.tone][1]};font-weight:700"${i.guess?' title="Judged from the words in the headline, so it is a rough guide"':''}>${TONE[i.tone][0]}${i.guess&&i.tone!=='neu'?' ~':''}</span>
           ${i.label?`<span class="ex" style="color:${tone(i.dir)};border-color:${tone(i.dir)}">${i.label}</span>`:''}
           <span class="sub" style="margin-left:auto;font-size:11.5px">${i.when||''}</span>
@@ -2233,7 +2328,7 @@ function render(){
   $('m-calls').classList.toggle('on',callsMode);
   $('shell').style.display=callsMode?'none':'';
   $('callsview').style.display=callsMode?'':'none';
-  if(callsMode){renderCalls();$('savebar').classList.remove('show');return}
+  if(callsMode){renderCalls();markView();$('savebar').classList.remove('show');return}
   const L=$('list'); L.innerHTML='';
   const alertsOnly=alerts.filter(a=>!isWatch(a));
   const watchOnly=alerts.filter(isWatch);
@@ -2244,6 +2339,9 @@ function render(){
   renderPerf();
   renderAttention();
   renderTax();
+  renderTreemap();
+  renderMovers();
+  markView();
 
   // Two rows, because these were never the same kind of control. The top row
   // switches which VIEW you are looking at; the pills below filter the rows
@@ -3148,35 +3246,112 @@ function sectorBarHTML(list){
     <div style="margin-top:5px">${legend}</div>`;
 }
 
+function byTicker(list){
+  const m={};
+  list.forEach(a=>{
+    if(isWatch(a)&&!(parseFloat(a.qty)>0))return;
+    const st=rowStats(a);if(st.invested===null)return;
+    const x=m[a.ticker]||(m[a.ticker]={tk:a.ticker,inv:0,cur:0,pinv:0,pcur:0,qty:0});
+    x.inv+=st.invested;x.qty+=st.qty;x.cur+=st.value===null?st.invested:st.value;
+    if(st.value!==null){x.pinv+=st.invested;x.pcur+=st.value}});
+  return Object.values(m).map(x=>(Object.assign(x,{pl:x.pcur-x.pinv,pct:x.pinv?(x.pcur/x.pinv-1)*100:null})))}
+
 function renderMasthead(list){
   const t=totals(list);
   if(!t.inv){$('masthead').innerHTML='';return}
-  const col=t.pl>=0?'var(--armed)':'var(--crimson)';
   const tot=t.up+t.dn+t.flat||1;
   const accounts=accountsOf(list).length;
-  $('masthead').innerHTML=`<div class="mast">
-    <div><span class="big">${inr(t.cur)}</span><span class="pl" style="color:${col}">${
-      t.pl>=0?'+':''}${inr(t.pl)} &nbsp;${t.pct>=0?'+':''}${t.pct.toFixed(1)}%</span></div>
-    <div class="sub2">invested <span class="pmask">${inr(t.inv)}</span> \u00B7 ${list.length} holdings \u00B7
-      ${accounts} account${accounts===1?'':'s'}${digestDate?' \u00B7 prices as of '+digestDate:''}</div>
+  const d=(digestRaw&&digestRaw.entries)||[];
+  const up=d.filter(e=>(e.day_pct||0)>0).length, dn=d.filter(e=>(e.day_pct||0)<0).length;
+  const st=byTicker(list).filter(x=>x.pct!==null).sort((a,b)=>a.pl-b.pl);
+  const worst=st[0], best=st[st.length-1];
+  $('masthead').innerHTML=`<div class="mast hero">
+    <p class="dim">Your stocks</p>
+    <span class="big">${inr(t.cur)}</span>
+    <span class="gain">${t.pl>=0?'Up':'Down'} <span class="pmask">${inr(Math.abs(t.pl))}</span> (${Math.abs(t.pct).toFixed(1)}%) on <span class="pmask">${inr(t.inv)}</span> put in</span>
+    <p class="sub2">${list.length} holdings in ${accounts} account${accounts===1?'':'s'}${
+      digestDate?` · ${up} up, ${dn} down on ${cEsc(digestDate)}`:''}</p>
     <div class="comfort-only sub2" style="margin-top:8px;line-height:1.5">
       In plain terms: ${accounts>1?'the family has':'you have'} put in
       <span class="pmask">${inr(t.inv)}</span> across ${list.length} holdings.
       ${t.priced?`It is worth <span class="pmask">${inr(t.cur)}</span> today,
       ${t.pl>=0?'up':'down'} <span class="pmask">${inr(Math.abs(t.pl))}</span>
-      overall, about ${Math.abs(t.pct).toFixed(1)}%.`
-      :'Prices have not come in yet for this to be worth much more than that.'}
+      overall, about ${Math.abs(t.pct).toFixed(1)}%.`:'Prices have not come in yet.'}
     </div>
     ${t.priced?`<div class="weight">
       <i class="up" style="width:${t.up/tot*100}%"></i>
       <i class="flat" style="width:${t.flat/tot*100}%"></i>
       <i class="dn" style="width:${t.dn/tot*100}%"></i></div>
-    <div class="wkey"><span style="color:var(--armed)" class="pmask">\u25CF in profit ${inr(t.up)}</span>
-      <span style="color:var(--crimson)" class="pmask">\u25CF at a loss ${inr(t.dn)}</span></div>
-    ${sectorBarHTML(list)}`:
-      `<div class="sub2" style="color:var(--fired);margin-top:8px">No prices yet.
-       Run the daily digest once to fill these in.</div>`}
+    <div class="wkey"><span>In profit<b class="pmask">${inr(t.up)}</b></span>
+      <span>At a loss<b class="pmask">${inr(t.dn)}</b></span></div>
+    ${worst&&best&&worst.pl<0&&best.pl>0?`<p class="ahead">${cEsc(best.tk)} has made you the most. ${cEsc(worst.tk)} has lost the most.</p>`:''}`:
+      `<p class="sub2" style="margin-top:8px">No prices yet. Run the daily digest once to fill these in.</p>`}
   </div>`}
+
+// Squarified treemap, so blocks stay close to square and readable.
+function treemapRects(items,W,H){
+  const out=[];let x=0,y=0,w=W,h=H,row=[];
+  const rest=items.slice();
+  const worst=(r,side)=>{const s=r.reduce((a,b)=>a+b.a,0);
+    return Math.max(...r.map(i=>Math.max(side*side*i.a/(s*s),s*s/(side*side*i.a))))};
+  const place=()=>{const s=row.reduce((a,b)=>a+b.a,0);
+    if(w>=h){const cw=s/h;let cy=y;row.forEach(i=>{out.push({i,x,y:cy,w:cw,h:i.a/cw});cy+=i.a/cw});x+=cw;w-=cw}
+    else{const rh=s/w;let cx=x;row.forEach(i=>{out.push({i,x:cx,y,w:i.a/rh,h:rh});cx+=i.a/rh});y+=rh;h-=rh}
+    row=[]};
+  while(rest.length){
+    const side=Math.min(w,h);
+    if(!row.length||worst(row.concat(rest[0]),side)<=worst(row,side))row.push(rest.shift());
+    else place()}
+  if(row.length)place();
+  return out}
+
+const MAP_BANDS=[['f0','Up 15% or more',p=>p>=15],['f1','Up, under 15%',p=>p>=0&&p<15],
+  ['f2','Down, under 15%',p=>p<0&&p>-15],['f3','Down 15% or more',p=>p<=-15]];
+const bandOf=p=>{if(p===null)return 'f4';const b=MAP_BANDS.find(x=>x[2](p));return b?b[0]:'f4'};
+
+function renderTreemap(){
+  const box=$('treemap');
+  const all=byTicker(alerts).filter(x=>x.cur>0).sort((a,b)=>b.cur-a.cur);
+  if(!all.length){box.innerHTML='';return}
+  const total=all.reduce((a,x)=>a+x.cur,0);
+  const wide=Math.min(window.innerWidth,1080), W=wide>=900?(wide-76)*0.57:wide, H=W<500?380:340;
+  // only the biggest: 150 tiny stocks lumped into one block would swamp the map
+  const top=all.slice(0,W<500?14:30);
+  const topTotal=top.reduce((a,x)=>a+x.cur,0);
+  const items=top.map(x=>({x,v:x.cur,a:x.cur/topTotal*W*H}));
+  const blocks=treemapRects(items,W,H).map(r=>{
+    const x=r.i.x, share=x.cur/total*100, big=r.w>150&&r.h>110;
+    const fits=r.w>x.tk.length*6.8+9&&r.h>22;
+    const txt=fits?`<span>${cEsc(x.tk)}</span>${r.h>44?`<b>${share.toFixed(share<10?1:0)}%</b>`:''}`:'';
+    return `<button class="${bandOf(x.pct)}${big?' huge':''}" title="${cEsc(x.tk)} \u00B7 ${share.toFixed(1)}% of your money${
+      x.pct!==null?' \u00B7 '+(x.pct>=0?'+':'')+x.pct.toFixed(1)+'%':''}" aria-label="${cEsc(x.tk)}"
+      style="left:${r.x/W*100}%;top:${r.y/H*100}%;width:${r.w/W*100}%;height:${r.h/H*100}%"
+      onclick="focusCard('${x.tk}')">${txt}</button>`}).join('');
+  const rows=MAP_BANDS.map(([cls,label,test])=>{
+    const g=all.filter(x=>x.pct!==null&&test(x.pct));
+    return g.length?`<div class="lrow" style="cursor:default"><i class="swatch ${cls}"></i>
+      <span class="g"><b>${label}</b><span>${g.length} stock${g.length===1?'':'s'}</span></span>
+      <span class="r pmask">${inr(g.reduce((a,x)=>a+x.cur,0))}</span></div>`:''}).join('');
+  box.innerHTML=`<div class="sec"><h2>Where your money sits</h2>
+    <p>Your ${top.length} biggest stocks, ${Math.round(topTotal/total*100)}% of your money. Colour shows how each has done. Tap one to open it.</p>
+    <div class="map">${blocks}</div>${rows}${sectorBarHTML(alerts)}</div>`}
+
+function renderMovers(){
+  const box=$('movers');
+  const m=byTicker(alerts).map(x=>{const e=digestBy[x.tk];
+    if(!e||!e.price||!e.prev_close||!x.qty)return null;
+    return {tk:x.tk,rs:(e.price-e.prev_close)*x.qty,pct:(e.price/e.prev_close-1)*100}})
+    .filter(Boolean).sort((a,b)=>Math.abs(b.rs)-Math.abs(a.rs)).slice(0,6);
+  if(!m.length){box.innerHTML='';return}
+  const max=Math.abs(m[0].rs)||1;
+  box.innerHTML=`<div class="sec"><h2>What moved most</h2>
+    <p>Change in your money on the last trading day.</p>`
+    +m.map(x=>{const c=x.rs>=0?'var(--armed)':'var(--crimson)';
+      return `<div class="lrow" onclick="focusCard('${x.tk}')"><span class="g"><b>${cEsc(x.tk)}</b>
+        <div class="track"><i style="width:${Math.max(3,Math.abs(x.rs)/max*100)}%;background:${c}"></i></div></span>
+        <span class="r" style="color:${c}"><span class="pmask">${x.rs>=0?'+':''}${inr(x.rs)}</span><br>
+        <small>${x.pct>=0?'+':''}${x.pct.toFixed(1)}%</small></span></div>`}).join('')
+    +`</div>`}
 
 let history=[], researchBy={};
 // --- Influencer calls -------------------------------------------------
@@ -3229,6 +3404,16 @@ let callGroupOpen=new Set(), callGroupAll=new Set();
 let callsFilterStatus='all', callsSearch='', callsView='analyst', callsSort='best', callsLimit=40;
 const CALL_GROUP_ROWS=25;
 
+let view='home';
+function setView(v){
+  if(v==='calls')setMode('calls');
+  else{view=v;setMode('portfolio')}
+  window.scrollTo(0,0)}
+function markView(){
+  const v=callsMode?'calls':view;
+  document.body.dataset.view=v;
+  document.body.dataset.hero=(v==='home'&&$('masthead').innerHTML)||(v==='calls'&&callsSection==='overview'&&calls.length)?'1':'0';
+  ['home','stocks','calls','more'].forEach(k=>{const b=$('nav-'+k);if(b)b.classList.toggle('on',k===v)})}
 function setMode(m){
   callsMode=(m==='calls');
   try{localStorage.setItem('alertdesk-mode',m)}catch(e){}
@@ -3329,7 +3514,7 @@ function callSorter(){
 // back: reached a target and has slid under it · up / down: still waiting.
 const CALL_STATES=[
   ['held','\u{1F3AF} Hit, still above','var(--armed)'],
-  ['back','↩️ Hit, then fell back','var(--fired)'],
+  ['back','↩️ Hit, then fell back','#f2a93b'],
   ['up','\u{1F4C8} Waiting, in profit','#5B8DEF'],
   ['down','\u{1F4C9} Waiting, in loss','var(--muted)'],
   ['sl','⛔ Stop-loss hit','var(--crimson)']];
@@ -3461,26 +3646,25 @@ function callChipHTML(c,extra){
 function showCalls(f){
   callsSection='all';callsFilterStatus=f;callsSearch='';callsView='all';callsLimit=40;
   renderCalls();window.scrollTo(0,0)}
-function callsHeroHTML(){
+function callsTopHTML(){
   const scored=calls.filter(c=>c.status!=='reference'&&pctOf(c)!=null);
   const withT=scored.filter(c=>callTargets(c).length);
   const hit=withT.filter(isWin),back=withT.filter(c=>callState(c)==='back');
-  const held=avgPct(withT),sold=meanOf(withT.map(retSold));
-  const tile=(label,value,col,foot,f)=>`<div class="cv-tile"${f?` onclick="showCalls('${f}')"`:''}>`
-    +`<div class="sub">${label}</div><div class="v" style="color:${col||'var(--paper)'}">${value}</div>`
-    +`<div class="sub" style="font-size:12.5px">${foot}</div></div>`;
+  const all=avgPct(scored),held=avgPct(withT),sold=meanOf(withT.map(retSold));
+  const pc=v=>v==null?'\u2014':(v>=0?'+':'')+v.toFixed(1)+'%';
+  return `<div class="hero"><p class="dim">Buy calls by analysts and influencers</p>
+    <h1>${pc(all)}</h1>
+    <p>average move since each call \u00B7 ${scored.length} priced calls</p>
+    ${withT.length?`<p class="ahead"><a onclick="showCalls('hit')">${hit.length} of ${withT.length}</a> reached a target.
+      <a onclick="showCalls('back')">${back.length} of those</a> have slipped back under it.</p>
+    <div class="wkey" style="display:flex"><span>If sold at first target<b>${pc(sold)}</b></span>
+      <span>If still held<b>${pc(held)}</b></span></div>`:''}
+  </div>`}
+function callsHeroHTML(){
+  const withT=calls.filter(c=>c.status!=='reference'&&pctOf(c)!=null&&callTargets(c).length);
   const by={};CALL_STATES.forEach(([k])=>by[k]=withT.filter(c=>callState(c)===k).length);
   const n=withT.length||1;
-  return `<div class="cv-tiles">`
-    +tile('Average move, all calls',fmtPct(avgPct(scored)),pctCol(avgPct(scored)),scored.length+' priced calls','all')
-    +tile('\u{1F3AF} Reached a target',hit.length+' <small>of '+withT.length+'</small>',null,
-      withT.length?Math.round(hit.length/n*100)+'% of calls with a target':'no targets yet','hit')
-    +tile('↩️ Then gave it up',back.length+' <small>of '+hit.length+'</small>','var(--fired)','now under the target they reached','back')
-    +tile('Sold at T1 vs still held',`<span style="color:${pctCol(sold)}">${sold==null?'—':(sold>=0?'+':'')+sold.toFixed(1)+'%'}</span>`
-      +` <small>vs</small> <span style="color:${pctCol(held)}">${held==null?'—':(held>=0?'+':'')+held.toFixed(1)+'%'}</span>`,null,
-      'average per call with a target')
-    +`</div>`
-    +`<div class="card"><div class="cv-h">Where the ${withT.length} calls with a target stand</div>`
+  return `<div class="card"><div class="cv-h">Where the ${withT.length} calls with a target stand</div>`
     +`<div class="cv-stack">`+CALL_STATES.map(([k,l,col])=>by[k]?`<div title="${l}: ${by[k]}" onclick="showCalls('${k}')" style="flex:${by[k]};background:${col}"></div>`:'').join('')+`</div>`
     +`<div class="cv-legend">`+CALL_STATES.map(([k,l,col])=>`<div onclick="showCalls('${k}')"><i style="background:${col}"></i>`
       +`<span>${l}</span><b>${by[k]}</b><span class="sub">${Math.round(by[k]/n*100)}%</span></div>`).join('')+`</div></div>`
@@ -3970,6 +4154,7 @@ function setCallsSection(k){callsSection=k;try{localStorage.setItem('alertdesk-c
 function renderCalls(){
   const box=$('callsview');
   if(!box)return;
+  setTimeout(markView);
   const note=`<div class="sub" style="font-size:12px;margin:0 2px 12px">Public buy calls by named analysts and influencers, `
     +`scored on their own numbers (some targets are worked out from a published upside %). Not advice.</div>`;
   const secs=[['overview','Overview'],['leaders','Who is good'],['all','All calls'],['festival','Festival lists']];
@@ -3981,7 +4166,7 @@ function renderCalls(){
   else if(callsSection==='leaders')body=callsBoardHTML();
   else if(callsSection==='festival')body=fhHTML()+festivalSectionHTML();
   else body=callsControlsHTML()+'<div id="callsbody"></div>'+callsAddFormHTML();
-  box.innerHTML=note+nav+body;
+  box.innerHTML=(callsSection==='overview'&&calls.length?callsTopHTML()+'<div style="height:14px"></div>':'')+nav+body+note;
   renderCallsBody()}
 async function reloadCalls(silent){
   if(callsDirty||!cfg||!cfg.token)return;
@@ -4064,37 +4249,28 @@ const CHG_DOWN=new Set(['near','newlow','dropped']);
 const CHG_ICON={breakeven:'\u2705',near:'\uD83C\uDFAF',recovering:'\u2197\uFE0F',
                newlow:'\uD83D\uDD3B',dropped:'\uD83D\uDD3A',ath:'\uD83D\uDE80',nearath:'\uD83D\uDC40'};
 
+let lookAll=false;
 function chgRow(x){
   const up=CHG_UP.has(x.kind);
-  const c=up?'var(--armed)':'var(--crimson)';
-  const arrow=up?'\u25B2':'\u25BC';
-  return `<div class="chg2">
-    <span class="chgbadge" style="color:${c};border-color:${c}">${arrow} ${x.gap.toFixed(1)}%</span>
-    <div style="min-width:0">
-      <div><span class="ic">${CHG_ICON[x.kind]||'\u2022'}</span>
-        <b class="jump" onclick="focusCard('${x.ticker}')"
-          title="Jump to this holding">${x.ticker}</b></div>
-      <div class="sub" style="margin-top:2px">${x.text}</div>
-    </div>
+  const near=x.kind==='nearath';
+  return `<div class="lrow" onclick="focusCard('${x.ticker}')">
+    <span class="ico">${CHG_ICON[x.kind]||'\u2022'}</span>
+    <span class="g"><b>${x.ticker}</b><span>${near?'Close to its highest price':x.text}</span></span>
+    <span class="r" style="color:${up?'var(--armed)':'var(--crimson)'}">${near?x.gap.toFixed(1)+'% below':(up?'\u25B2':'\u25BC')+' '+x.gap.toFixed(1)+'%'}</span>
   </div>`;
 }
 
 function renderAttention(){
   const ev=(digestRaw&&digestRaw.events)||[];
   if(!ev.length){$('attention').innerHTML='';return}
-  const up=ev.filter(x=>CHG_UP.has(x.kind)).sort((a,b)=>b.gap-a.gap);
-  const down=ev.filter(x=>CHG_DOWN.has(x.kind)).sort((a,b)=>b.gap-a.gap);
-  const rest=ev.filter(x=>!CHG_UP.has(x.kind)&&!CHG_DOWN.has(x.kind))
-    .sort((a,b)=>b.gap-a.gap);
-  $('attention').innerHTML=`<div class="card">
-    <details class="fold" open><summary>WHAT CHANGED \u00B7 ${ev.length}</summary>
-    <div class="chgscroll">
-    ${up.length?`<div class="chghdr" style="color:var(--armed)">
-        \u25B2 TOWARD A HIGH \u00B7 ${up.length}</div>${up.map(chgRow).join('')}`:''}
-    ${down.length?`<div class="chghdr" style="color:var(--crimson);${up.length?'margin-top:12px':''}">
-        \u25BC TOWARD COST OR A LOW \u00B7 ${down.length}</div>${down.map(chgRow).join('')}`:''}
-    ${rest.length?rest.map(chgRow).join(''):''}
-    </div></details></div>`}
+  // most money first: a stock you hold a lot of matters more than a tiny one
+  const val={};byTicker(alerts).forEach(x=>val[x.tk]=x.cur);
+  const list=ev.slice().sort((a,b)=>(val[b.ticker]||0)-(val[a.ticker]||0));
+  const shown=lookAll?list:list.slice(0,3);
+  $('attention').innerHTML=`<div class="look"><h2>${ev.length} to look at</h2>`
+    +shown.map(chgRow).join('')
+    +(list.length>3?`<button class="more" onclick="lookAll=!lookAll;renderAttention()">${lookAll?'Show fewer':'Show all '+list.length}</button>`:'')
+    +`</div>`}
 
 function renderTax(){
   const t=digestRaw&&digestRaw.tax;
@@ -4146,7 +4322,7 @@ function renderDigest(d){
   const blind=d.entries.length-priced;
   box.innerHTML=`<div class="card" style="padding:12px 16px">
     <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap">
-      <b style="font-family:'Bricolage Grotesque',sans-serif">Prices from ${d.date}</b>
+      <b style="font-family:var(--head)">Prices from ${d.date}</b>
       <span class="sub n">${priced} priced</span>
       <span class="sub n" style="color:var(--armed)">${up} up</span>
       <span class="sub n" style="color:var(--crimson)">${dn} down</span>
