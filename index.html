@@ -354,9 +354,9 @@
   .cv-ghead{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
   .cv-ghead:hover{background:var(--panel2)}
   .cv-row{display:grid;grid-template-columns:minmax(90px,130px) 104px minmax(0,1fr) minmax(120px,200px) 130px;
-    align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:12.5px}
+    align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px}
   .cv-row:hover{background:var(--panel2)}
-  .cv-row .tk2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;
+  .cv-row .tk2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cv-bar{height:6px;border-radius:3px;background:var(--line);position:relative}
   .cv-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
@@ -371,18 +371,18 @@
   .cv-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);
     border-radius:12px;background:var(--panel2);font-size:12.5px;cursor:pointer}
   .cv-chip:hover{border-color:var(--paused)}
-  .cv-ladder{position:relative;height:30px;min-width:0}
+  .cv-ladder{position:relative;height:34px;min-width:0;margin:0 10px}
   .cv-ladder::before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--line)}
   .cv-ladder i{position:absolute;top:9px;height:4px;border-radius:2px}
   .cv-ladder b{position:absolute;top:5px;width:2px;height:12px;margin-left:-1px}
-  .cv-ladder em{position:absolute;top:17px;transform:translateX(-50%);font:600 9px/1 sans-serif;color:var(--muted);
+  .cv-ladder em{position:absolute;top:17px;transform:translateX(-50%);font:600 11px/1 sans-serif;color:var(--muted);
     border-top:5px solid var(--muted);padding-top:1px}
   .cv-ladder em.hit{color:var(--armed);border-top-color:var(--armed)}
   .cv-ladder u{position:absolute;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;
     border:1.5px solid var(--paper);background:var(--panel);box-sizing:border-box}
   .cv-ladder s{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;
     border:2px solid var(--panel);box-sizing:border-box}
-  .cv-tag{display:block;font-size:10.5px;margin-top:3px;white-space:nowrap}
+  .cv-tag{display:block;font-size:12px;margin-top:3px;white-space:nowrap}
   .cv-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
   .cv-tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
   .cv-tile[onclick]{cursor:pointer}
@@ -393,21 +393,22 @@
   .cv-stack{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
   .cv-stack div{min-width:4px;cursor:pointer}
   .cv-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 18px;margin-top:10px}
-  .cv-legend div{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;cursor:pointer}
+  .cv-legend div{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;cursor:pointer}
   .cv-legend i{width:10px;height:10px;border-radius:3px;flex:none}
   .cv-legend b{margin-left:auto}
   .cv-legend .sub{min-width:34px;text-align:right}
   .cv-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
   .cv-watch{display:grid;grid-template-columns:minmax(112px,1fr) minmax(56px,1fr) minmax(92px,auto);gap:10px;
-    align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;cursor:pointer}
-  .cv-watch .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+  .cv-watch .sub{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cv-watch:hover{background:var(--panel2)}
   .cv-watch b{white-space:nowrap}
+  #callsview .sub{line-height:1.4}
   .cv-lead{display:grid;grid-template-columns:30px minmax(0,1.3fr) minmax(0,1fr) 108px;gap:12px;align-items:center;
     padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
   .cv-lead:hover{background:var(--panel2)}
   .cv-lead .rk{font-weight:700;color:var(--muted);text-align:center}
-  .cv-lead .nm{font-weight:600;font-size:14px}
+  .cv-lead .nm{font-weight:600;font-size:15px}
   .cv-meter{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-bottom:4px}
   @media(max-width:700px){
     .cv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2959,23 +2960,30 @@ async function loadAll(){
   dirty=false;rearm.clear();ack.clear();snooze.clear();render()}
 
 async function refreshRunStatus(){
-  $('runline').textContent='Price job: no runs found';
+  const box=$('runline');
+  let detail='';
+  box.textContent='No price check yet';
   try{
     const runs=await gh(`/repos/${cfg.owner}/${cfg.repo}/actions/workflows/alerts.yml/runs?per_page=1`);
     if(runs&&runs.workflow_runs&&runs.workflow_runs.length){
       const r=runs.workflow_runs[0];
-      const when=new Date(r.updated_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
+      const at=o=>new Date(r.updated_at).toLocaleString('en-IN',Object.assign({timeZone:'Asia/Kolkata'},o));
+      const short=at({day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
       const late=staleCheck(r.updated_at);
-      $('runline').innerHTML=`Price job: ${when} IST \u00B7 ${r.conclusion==='success'?'ok':(r.status==='in_progress'?'running':'<span class="err">'+cEsc(r.conclusion||r.status)+'</span>')}`
-        + (late?` <span class="err">\u00B7 ${late} min old while the market is open; scheduled update overdue</span>`:'')}
+      detail='Price check: '+at({dateStyle:'medium',timeStyle:'short'})+' IST, '+(r.status==='in_progress'?'running':r.conclusion);
+      box.innerHTML=r.status!=='completed'?'\u23F3 Checking prices now'
+        :r.conclusion!=='success'?`<span class="err">\u26A0 Price check failed \u00B7 ${short}</span>`
+        :late?`<span class="err">\u26A0 Prices ${late} min old</span>`
+        :`\u2705 Checked ${short}`}
   }catch(e){
     // Swallowing this as "unknown" hid the actual cause for weeks. The call
     // needs Actions: read on the token; Contents alone returns 403.
     const perm=/403|Resource not accessible/i.test(e.message||'');
-    $('runline').innerHTML=perm
-      ? 'Price job: <span class="err">token needs Actions: read</span>'
-      : 'Price job: <span class="err">could not reach GitHub</span>';}
-  $('runline').innerHTML+=`<div class="sub" style="font-size:11px">Portfolio snapshot: ${cEsc(digestDate||'unavailable')} · Calls snapshot: ${cEsc(callsUpdated||'unavailable')} IST</div>`;
+    box.innerHTML=perm
+      ? '<span class="err">\u26A0 Token needs Actions: read</span>'
+      : '<span class="err">\u26A0 Could not reach GitHub</span>';}
+  box.title=[detail,'Portfolio prices from: '+(digestDate||'unavailable'),
+    'Calls updated: '+(callsUpdated?callsUpdated+' IST':'unavailable')].filter(Boolean).join('\n');
 }
 
 let dataRefreshBusy=false;
@@ -3375,13 +3383,13 @@ function callRowHTML(c,lead){
   const tip=cEsc([c.influencer,c.horizon,c.note].filter(Boolean).join(' — '));
   const price=px==null?'not priced yet':fmt(px)+' ('+fmtPct(pct)+')';
   return `<div class="cv-row" title="${tip}">`
-    +`<div><div class="tk2">${cEsc(main)}</div><div class="sub" style="font-size:10.5px">${cEsc(sub)}</div></div>`
+    +`<div><div class="tk2">${cEsc(main)}</div><div class="sub" style="font-size:12.5px">${cEsc(sub)}</div></div>`
     +`<div><span class="pill" style="color:${callStatusColour(c.status)};border-color:${callStatusColour(c.status)};`
-    +`padding:2px 8px;font-size:11px">${callStatusLabel(c.status)}</span>${tags}</div>`
-    +`<div class="sub cv-lv" style="font-size:11.5px">${lv}${src}</div>`
+    +`padding:2px 8px;font-size:12.5px">${callStatusLabel(c.status)}</span>${tags}</div>`
+    +`<div class="sub cv-lv" style="font-size:13px">${lv}${src}</div>`
     +callBarHTML(c)
     +`<div style="text-align:right"><div style="font-weight:600;color:${pctCol(pct)}">${price}</div>`
-    +(pd?`<div class="sub" style="font-size:10.5px">as of ${clockIST(pd)}</div>`:'')+`</div></div>`}
+    +(pd?`<div class="sub" style="font-size:12.5px">as of ${clockIST(pd)}</div>`:'')+`</div></div>`}
 
 // Imported transcripts keep their literal levels, basket names and strategy
 // visible. Numeric scoring fields must never replace a source's nuanced text.
@@ -3392,21 +3400,21 @@ function importedCallRowHTML(c,lead){
   const line=(label,value)=>value?`<div style="margin-top:5px"><b>${label}:</b> ${cEsc(value)}</div>`:'';
   const px=c.price==null?null:parseFloat(c.price),pd=parseIST(c.priced_at);
   return `<div class="cv-row" style="align-items:start">`
-    +`<div><div class="tk2" style="white-space:normal">${cEsc(main)}</div><div class="sub" style="font-size:10.5px">${cEsc(sub)}</div></div>`
-    +`<div><span class="pill" style="color:${callStatusColour(c.status)};font-size:11px">${callStatusLabel(c.status)}</span></div>`
-    +`<div class="sub cv-lv" style="font-size:11.5px"><b style="color:var(--paper)">${cEsc(c.action||'Published view')}</b>`
+    +`<div><div class="tk2" style="white-space:normal">${cEsc(main)}</div><div class="sub" style="font-size:12.5px">${cEsc(sub)}</div></div>`
+    +`<div><span class="pill" style="color:${callStatusColour(c.status)};font-size:12.5px">${callStatusLabel(c.status)}</span></div>`
+    +`<div class="sub cv-lv" style="font-size:13px"><b style="color:var(--paper)">${cEsc(c.action||'Published view')}</b>`
     +line('Entry in CSV',c.entry_text)+line('Targets in CSV',[c.target1_text,c.target2_text,c.target3_text].filter(v=>v&&v!=='-').join(' / '))
     +line('Risk / support',c.risk_text)+line('Horizon in CSV',c.horizon_text||c.horizon)
     +(!reference?line('Scoring entry / targets',fmt(parseFloat(c.call_price))+' / '+(callTargets(c).map(t=>fmt(t.v)).join(' / ')||'—')):'')
     +(c.resolved_date?line('Recorded outcome',callStatusLabel(c.status)+' on '+dayIST(c.resolved_date)+' at '+fmt(parseFloat(c.resolved_price))):'')
-    +`<details style="margin-top:8px"><summary style="font-size:11px">CSV source details · ${cEsc(c.source_timestamp||'')}</summary>`
+    +`<details style="margin-top:8px"><summary style="font-size:12.5px">CSV source details · ${cEsc(c.source_timestamp||'')}</summary>`
     +line('Source',c.source)+line('Category',c.category)+line('Asset / basket',c.asset_label)
     +line('Tracking',c.tracking_reason)+line('Notes',c.note)
     +(c.horizon_text&&c.horizon_text!==c.horizon?line('Existing tracked horizon',c.horizon):'')
     +(c.source_url?`<a href="${cEsc(c.source_url)}" target="_blank" rel="noopener">Original published source</a>`:'')+`</details></div>`
     +(reference?'<div></div>':callBarHTML(c))
     +`<div style="text-align:right"><div style="color:${pctCol(pctOf(c))};font-weight:600">${reference?'Not scored':px==null?'Awaiting price':fmt(px)+' ('+fmtPct(pctOf(c))+')'}</div>`
-    +(pd&&!reference?`<div class="sub" style="font-size:10.5px">as of ${dayClockIST(pd)}</div>`:'')+`</div></div>`}
+    +(pd&&!reference?`<div class="sub" style="font-size:12.5px">as of ${dayClockIST(pd)}</div>`:'')+`</div></div>`}
 
 function callsFreshnessHTML(){
   let d=parseIST(callsUpdated);
@@ -3436,7 +3444,7 @@ function callsHeroHTML(){
   const held=avgPct(withT),sold=meanOf(withT.map(retSold));
   const tile=(label,value,col,foot,f)=>`<div class="cv-tile"${f?` onclick="showCalls('${f}')"`:''}>`
     +`<div class="sub">${label}</div><div class="v" style="color:${col||'var(--paper)'}">${value}</div>`
-    +`<div class="sub" style="font-size:11px">${foot}</div></div>`;
+    +`<div class="sub" style="font-size:12.5px">${foot}</div></div>`;
   const by={};CALL_STATES.forEach(([k])=>by[k]=withT.filter(c=>callState(c)===k).length);
   const n=withT.length||1;
   return `<div class="cv-tiles">`
@@ -3466,7 +3474,7 @@ function watchCardHTML(key,title,hint,rows,row){
   if(!rows.length)return '';
   const shown=watchAll[key]?rows:rows.slice(0,6);
   return `<div class="card" style="padding:14px 14px 6px"><div class="cv-h">${title} <span class="sub">${rows.length}</span></div>`
-    +`<div class="sub" style="font-size:11.5px;margin:-4px 0 6px">${hint}</div>`+shown.map(row).join('')
+    +`<div class="sub" style="font-size:13px;margin:-4px 0 6px">${hint}</div>`+shown.map(row).join('')
     +(rows.length>6?`<div class="cv-more" onclick="watchAll['${key}']=!watchAll['${key}'];renderCalls()">${watchAll[key]?'Show less':'Show all '+rows.length}</div>`:'')+`</div>`}
 function callsHighlightsHTML(){
   const mineFirst=f=>(a,b)=>(isMine(b)-isMine(a))||f(a,b);
@@ -3532,17 +3540,17 @@ function callsBoardHTML(){
     return `<div class="cv-lead" onclick="showAnalyst('${cEnc(r.k).replace(/'/g,'%27')}')">`
       +`<div class="rk">${i==null?'·':i<3?['\u{1F947}','\u{1F948}','\u{1F949}'][i]:i+1}</div>`
       +`<div style="min-width:0"><div class="nm">${cEsc(r.name)}</div>`
-      +`<div class="sub" style="font-size:11px">${r.calls} call${r.calls>1?'s':''} · <span style="color:${vc}">${r.early?'too early':vt}</span></div></div>`
+      +`<div class="sub" style="font-size:12.5px">${r.calls} call${r.calls>1?'s':''} · <span style="color:${vc}">${r.early?'too early':vt}</span></div></div>`
       +(r.withT?`<div class="hm"><div class="cv-meter"><i style="width:${(r.hits-r.back)/n*100}%;background:var(--armed)"></i>`
         +`<i style="width:${r.back/n*100}%;background:var(--fired)"></i></div>`
-        +`<div class="sub" style="font-size:11px">\u{1F3AF} ${r.hits} of ${r.withT}${r.back?' · ↩️ '+r.back+' fell back':''}</div></div>`
-        :`<div class="hm sub" style="font-size:11px">no targets published</div>`)
+        +`<div class="sub" style="font-size:12.5px">\u{1F3AF} ${r.hits} of ${r.withT}${r.back?' · ↩️ '+r.back+' fell back':''}</div></div>`
+        :`<div class="hm sub" style="font-size:12.5px">no targets published</div>`)
       +`<div style="text-align:right"><div style="font-size:19px;font-weight:700;color:${pctCol(r.avg)}">${fmtPct(r.avg)}</div>`
-      +`<div class="sub" style="font-size:10.5px">${other==='held'?'held':'sold at T1'}: ${fmtPct(alt)}</div></div></div>`};
+      +`<div class="sub" style="font-size:12.5px">${other==='held'?'held':'sold at T1'}: ${fmtPct(alt)}</div></div></div>`};
   return `<div class="card" style="padding:16px 16px 8px">`
     +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">`
     +`<div style="flex:1;min-width:200px"><div class="cv-h" style="margin:0">Who is actually good?</div>`
-    +`<div class="sub" style="font-size:11.5px">Pick one rule and judge everyone by it. Tap a name for their calls.</div></div>`
+    +`<div class="sub" style="font-size:13px">Pick one rule and judge everyone by it. Tap a name for their calls.</div></div>`
     +`<div class="cv-seg"><div class="${callsRule==='held'?'on':''}" onclick="setCallsRule('held')">If you still held</div>`
     +`<div class="${callsRule==='sold'?'on':''}" onclick="setCallsRule('sold')">If sold at T1</div></div></div>`
     +ranked.slice(0,callsBoardAll?ranked.length:10).map((r,i)=>row(r,i)).join('')
@@ -3552,7 +3560,7 @@ function callsBoardHTML(){
     +`<div class="cv-ctrl" style="padding:10px 0"><button class="small" onclick="shareBoard('share')">Share</button>`
     +`<button class="small" onclick="shareBoard('image')">Save image</button>`
     +`<button class="small" onclick="shareBoard('copy')">Copy text</button>`
-    +`<span class="sub" style="font-size:11px">Small samples are pulled toward zero. Lists differ in age. Not advice.</span></div>`
+    +`<span class="sub" style="font-size:12.5px">Small samples are pulled toward zero. Lists differ in age. Not advice.</span></div>`
     +`</div>`}
 function showAnalyst(enc){
   const k=decodeURIComponent(enc);
@@ -3617,10 +3625,10 @@ function callsNewHTML(){
   if(fresh.length===calls.length)return '';
   if((Date.now()-new Date(latest+'T00:00:00+05:30').getTime())/86400000>7)return '';
   const chips=fresh.slice(0,14).map(c=>callChipHTML(c)).join('');
-  return `<div class="card"><div class="sub" style="font-size:11.5px;letter-spacing:.05em;margin-bottom:8px">`
+  return `<div class="card"><div class="sub" style="font-size:13px;letter-spacing:.05em;margin-bottom:8px">`
     +`NEWLY ADDED ${cEsc(dayIST(latest).toUpperCase())} · ${fresh.length} CALL${fresh.length>1?'S':''}</div>`
     +`<div class="cv-ctrl">${chips}</div>`
-    +(fresh.length>14?`<div class="sub" style="font-size:11px;margin-top:6px">+${fresh.length-14} more, open the All calls view</div>`:'')+`</div>`}
+    +(fresh.length>14?`<div class="sub" style="font-size:12.5px;margin-top:6px">+${fresh.length-14} more, open the All calls view</div>`:'')+`</div>`}
 
 // ---- historical track record, written in plain words ----
 // festival_history.json is written by festival_history.py. Each festival of
@@ -3641,7 +3649,7 @@ function fhVerdict(alpha){
   return alpha>0?['Beat the market by '+alpha.toFixed(1)+' points','var(--armed)']
     :['Worse than the market by '+Math.abs(alpha).toFixed(1)+' points','var(--crimson)']}
 function fhPickDetail(p){
-  const row=(h,b)=>`<div style="margin-top:5px;font-size:12.5px;line-height:1.45"><span class="sub" style="font-size:11px;display:block">${h}</span>${b}</div>`;
+  const row=(h,b)=>`<div style="margin-top:5px;font-size:12.5px;line-height:1.45"><span class="sub" style="font-size:12.5px;display:block">${h}</span>${b}</div>`;
   if(p.error){
     return `<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${cEsc(p.ticker)}</b>`
       +(p.published_entry?` <span class="sub">recommended at ${fhRs(p.published_entry)}</span>`:'')
@@ -3681,8 +3689,8 @@ function fhPickRow(p){
   const [ic,lab,col]=fhBadge(p);
   return `<details style="border-top:1px solid var(--line)"><summary style="cursor:pointer;list-style:none;display:grid;`
     +`grid-template-columns:minmax(80px,1fr) auto auto 64px;gap:10px;align-items:center;padding:8px 2px;font-size:12.5px">`
-    +`<b>${cEsc(p.ticker)}</b><span style="color:${col};font-size:11.5px">${ic} ${lab}</span>`
-    +`<span class="sub" style="font-size:11.5px">${fhRs(p.entry)} → ${fhRs(p.last)}</span>`
+    +`<b>${cEsc(p.ticker)}</b><span style="color:${col};font-size:13px">${ic} ${lab}</span>`
+    +`<span class="sub" style="font-size:13px">${fhRs(p.entry)} → ${fhRs(p.last)}</span>`
     +`<b style="text-align:right;color:${fhCol(p.now)}">${fhSign(p.now)}</b></summary>${fhPickDetail(p)}</details>`}
 function fhPortfolioHTML(p,scale){
   const [vt,vc]=fhVerdict(p.alpha);
@@ -3693,14 +3701,14 @@ function fhPortfolioHTML(p,scale){
   return `<details style="border-top:1px solid var(--line)">`
     +`<summary style="cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(120px,170px) 1fr 88px;gap:12px;align-items:center;padding:11px 2px">`
     +`<div><div style="font-weight:700;font-size:13.5px">${cEsc(p.festival)} ${p.year}`
-    +` <span class="pill" style="font-size:9.5px;padding:0 6px;color:var(--muted)">${y1?'1 YEAR':'SO FAR'}</span></div>`
-    +`<div class="sub" style="font-size:10.5px">${fhDay(p.pick_date)} · ${p.n} stock${p.n>1?'s':''} · <span style="color:var(--armed)">${p.winners}↑</span> <span style="color:var(--crimson)">${p.losers}↓</span></div></div>`
+    +` <span class="pill" style="font-size:11.5px;padding:0 6px;color:var(--muted)">${y1?'1 YEAR':'SO FAR'}</span></div>`
+    +`<div class="sub" style="font-size:12.5px">${fhDay(p.pick_date)} · ${p.n} stock${p.n>1?'s':''} · <span style="color:var(--armed)">${p.winners}↑</span> <span style="color:var(--crimson)">${p.losers}↓</span></div></div>`
     +`<div style="position:relative;height:22px"><div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)"></div>`
     +`<div style="position:absolute;inset:0;top:3px">${bar(p.ret,10,fhCol(p.ret))}</div>`
     +`<div style="position:absolute;inset:0;top:15px">${bar(p.nifty_ret,4,'var(--muted)')}</div></div>`
     +`<div style="text-align:right"><div style="font-size:16px;font-weight:700;color:${fhCol(p.ret)}">${fhSign(p.ret)}</div>`
-    +`<div style="font-size:10.5px;color:${vc}" title="${cEsc(vt)}. Nifty did ${fhSign(p.nifty_ret)}">${ahead}</div></div></summary>`
-    +`<div class="sub" style="font-size:11px;padding:0 2px 8px">Market (Nifty) did ${fhSign(p.nifty_ret)} over the same dates. `
+    +`<div style="font-size:12.5px;color:${vc}" title="${cEsc(vt)}. Nifty did ${fhSign(p.nifty_ret)}">${ahead}</div></div></summary>`
+    +`<div class="sub" style="font-size:12.5px;padding:0 2px 8px">Market (Nifty) did ${fhSign(p.nifty_ret)} over the same dates. `
     +`${p.t1_possible?p.t1_hits+' of '+p.t1_possible+' reached the first target. ':''}`
     +`${p.source_url?`<a href="${cEsc(p.source_url)}" target="_blank" rel="noopener">Source</a>`:''}</div>`
     +p.picks.map(fhPickRow).join('')+`</details>`}
@@ -3712,11 +3720,11 @@ function fhHTML(){
   const allRolls=Object.values(roll);
   const M=allRolls.reduce((a,r)=>a+(r.matured||0),0),B=allRolls.reduce((a,r)=>a+(r.matured_beat_nifty||0),0);
   const strip=`<div style="display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 4px">`
-    +`<div><div style="font-size:28px;font-weight:700;line-height:1">${fhist.portfolios.length}</div><div class="sub" style="font-size:10.5px">festival lists</div></div>`
-    +`<div><div style="font-size:28px;font-weight:700;line-height:1">${by.size}</div><div class="sub" style="font-size:10.5px">sources</div></div>`
+    +`<div><div style="font-size:28px;font-weight:700;line-height:1">${fhist.portfolios.length}</div><div class="sub" style="font-size:12.5px">festival lists</div></div>`
+    +`<div><div style="font-size:28px;font-weight:700;line-height:1">${by.size}</div><div class="sub" style="font-size:12.5px">sources</div></div>`
     +(M?`<div><div style="font-size:28px;font-weight:700;line-height:1;color:${B/M>=.5?'var(--armed)':'var(--crimson)'}">${B} of ${M}</div>`
-      +`<div class="sub" style="font-size:10.5px">year-old lists beat the market</div></div>`:'')+`</div>`
-    +`<div class="sub" style="font-size:10.5px;display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px"><span><i style="display:inline-block;width:14px;height:7px;background:var(--armed);border-radius:2px"></i> the list</span>`
+      +`<div class="sub" style="font-size:12.5px">year-old lists beat the market</div></div>`:'')+`</div>`
+    +`<div class="sub" style="font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 2px"><span><i style="display:inline-block;width:14px;height:7px;background:var(--armed);border-radius:2px"></i> the list</span>`
     +`<span><i style="display:inline-block;width:14px;height:4px;background:var(--muted);border-radius:2px"></i> Nifty, same dates</span><span>tap a row for its stocks</span></div>`;
   const blocks=[...by.entries()].sort((a,b)=>b[1].length-a[1].length).map(([who,pfs],i)=>{
     const r=roll[who]||{};
@@ -3724,17 +3732,17 @@ function fhHTML(){
     const scale=Math.max(20,...pfs.map(p=>Math.max(Math.abs(p.ret||0),Math.abs(p.nifty_ret||0))));
     const score=r.matured
       ?`<div style="text-align:right"><div style="font-size:22px;font-weight:700;color:${r.matured_beat_nifty/r.matured>=.5?'var(--armed)':'var(--crimson)'}">${r.matured_beat_nifty}/${r.matured}</div>`
-        +`<div class="sub" style="font-size:10.5px">beat the market after 1 yr</div>`
-        +`<div style="font-size:11px"><b style="color:${fhCol(r.avg_matured_ret)}">${fhSign(r.avg_matured_ret)}</b> <span class="sub">vs ${fhSign(r.avg_matured_nifty)}</span></div></div>`
-      :`<div class="sub" style="font-size:11px;text-align:right">Too early:<br>no list is a year old</div>`;
+        +`<div class="sub" style="font-size:12.5px">beat the market after 1 yr</div>`
+        +`<div style="font-size:12.5px"><b style="color:${fhCol(r.avg_matured_ret)}">${fhSign(r.avg_matured_ret)}</b> <span class="sub">vs ${fhSign(r.avg_matured_nifty)}</span></div></div>`
+      :`<div class="sub" style="font-size:12.5px;text-align:right">Too early:<br>no list is a year old</div>`;
     return `<details style="border-top:1px solid var(--line);margin-top:10px"${i===0?' open':''}>`
       +`<summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0">`
-      +`<div><div style="font-weight:700;font-size:16px">${cEsc(who)}</div><div class="sub" style="font-size:11px">${pfs.length} festival list${pfs.length>1?'s':''}</div></div>${score}</summary>`
+      +`<div><div style="font-weight:700;font-size:16px">${cEsc(who)}</div><div class="sub" style="font-size:12.5px">${pfs.length} festival list${pfs.length>1?'s':''}</div></div>${score}</summary>`
       +pfs.map(p=>fhPortfolioHTML(p,scale)).join('')+`</details>`}).join('');
   return `<div class="card" style="padding:16px 18px">`
     +`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px">`
     +`<div style="font-size:15px;font-weight:700;letter-spacing:.03em">HOW HAVE THEIR FESTIVAL PICKS REALLY DONE?</div>`
-    +`<div class="sub" style="font-size:11.5px;margin-top:2px;line-height:1.5">Every Diwali or Independence Day list is judged on its own, never mixed with another year. `
+    +`<div class="sub" style="font-size:13px;margin-top:2px;line-height:1.5">Every Diwali or Independence Day list is judged on its own, never mixed with another year. `
     +`Numbers use today's price, not the highest price a stock once touched. Updated ${cEsc(fhist.updated||'')}.</div></div>`
     +`<div class="cv-ctrl"><button class="small" onclick="shareHistory('share')">Share</button>`
     +`<button class="small" onclick="shareHistory('copy')">Copy text</button></div></div>${strip}${blocks}</div>`}
@@ -3779,11 +3787,11 @@ function callGroupHeadHTML(key,title,subtitle,avg,w,l,o,open){
   return `<div class="cv-ghead" onclick="toggleCallGroup('${cEnc(key)}')">`
     +`<span style="display:inline-block;color:var(--muted);transition:transform .15s;transform:rotate(${open?90:0}deg)">▸</span>`
     +`<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${cEsc(title)}</div>`
-    +`<div class="sub" style="font-size:11px">${cEsc(subtitle)}</div>`
+    +`<div class="sub" style="font-size:12.5px">${cEsc(subtitle)}</div>`
     +`<div style="display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:6px;background:var(--line);max-width:220px">`
     +seg(w,'var(--armed)')+seg(l,'var(--crimson)')+seg(o,'var(--muted)')+`</div></div>`
     +`<div style="text-align:right"><div style="font-size:19px;font-weight:700;color:${pctCol(avg)}">${fmtPct(avg)}</div>`
-    +`<div class="sub" style="font-size:10.5px">${w}\u{1F3AF} ${l}⛔ ${o}○</div></div></div>`}
+    +`<div class="sub" style="font-size:12.5px">${w}\u{1F3AF} ${l}⛔ ${o}○</div></div></div>`}
 function callGroupRowsHTML(key,rows,lead){
   const all=callGroupAll.has(key);
   const shown=all?rows:rows.slice(0,CALL_GROUP_ROWS);
@@ -3897,15 +3905,15 @@ function festivalCardHTML(f,open){
     +`<b>${cEsc(c.ticker)}</b><b style="color:${pctCol(pctOf(c))}">${fmtPct(pctOf(c))}</b>`
     +`<span class="sub">${cEsc(cShort(c.influencer))}</span></span>`:'';
   const stat=(v,l,col)=>`<div><div style="font-size:17px;font-weight:700;${col?'color:'+col:''}">${v}</div>`
-    +`<div class="sub" style="font-size:10.5px">${l}</div></div>`;
+    +`<div class="sub" style="font-size:12.5px">${l}</div></div>`;
   const resolved=f.w+f.l;
   return `<details class="card" style="padding:14px 16px"${open?' open':''}>`
     +`<summary style="cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between">`
     +`<div><div style="font-weight:700;font-size:15px">\u{1FA94} ${cEsc(f.name)} list</div>`
-    +`<div class="sub" style="font-size:11px">${f.n} picks · ${f.who.length} analyst${f.who.length>1?'s':''}`
+    +`<div class="sub" style="font-size:12.5px">${f.n} picks · ${f.who.length} analyst${f.who.length>1?'s':''}`
     +`${f.days!=null?' · tracked '+f.days+' day'+(f.days===1?'':'s'):''}${unp?' · '+unp+' not priced yet':''}</div></div>`
     +`<div style="text-align:right"><div style="font-size:26px;font-weight:700;color:${pctCol(f.avg)}">${fmtPct(f.avg)}</div>`
-    +`<div class="sub" style="font-size:10.5px">average pick, at today's price</div></div></summary>`
+    +`<div class="sub" style="font-size:12.5px">average pick, at today's price</div></div></summary>`
     +`<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin:12px 0 10px;background:var(--line)">`
     +seg(f.w,'var(--armed)')+seg(f.l,'var(--crimson)')+seg(f.o,'var(--muted)')+`</div>`
     +`<div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px">`
@@ -3918,7 +3926,7 @@ function festivalCardHTML(f,open){
     +f.who.map(a=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:12.5px">`
       +`<span>${cEsc(cShort(a.k))} <span class="sub">· ${a.n} pick${a.n>1?'s':''}${a.w||a.l?' · '+a.w+'\u{1F3AF} '+a.l+'⛔':''}</span></span>`
       +`<b style="color:${pctCol(a.avg)}">${fmtPct(a.avg)}</b></div>`).join('')+`</div>`
-    +(early?`<div class="sub" style="font-size:11px;margin-top:8px;color:var(--fired)">⚠ Only ${f.days} day${f.days===1?'':'s'} since this list went out. Too early to call it good or bad: most of these are 12-month calls.</div>`:'')
+    +(early?`<div class="sub" style="font-size:12.5px;margin-top:8px;color:var(--fired)">⚠ Only ${f.days} day${f.days===1?'':'s'} since this list went out. Too early to call it good or bad: most of these are 12-month calls.</div>`:'')
     +`</details>`}
 function festivalSectionHTML(){
   const lists=festivalLists();
