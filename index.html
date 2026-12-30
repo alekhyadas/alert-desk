@@ -501,6 +501,7 @@
   .ytab th{font-size:11.5px;color:var(--muted);text-align:right;font-weight:600;padding:4px 0}
   .ytab td{text-align:right;padding:6px 0;border-top:1px solid var(--line);font-weight:700}
   .ytab th:first-child,.ytab td:first-child{text-align:left}
+  .ytab small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
 
   #sheetwrap{position:fixed;inset:0;z-index:30;display:none}
   #sheetwrap.show{display:block}
@@ -4417,6 +4418,27 @@ function renderScores(){
     +tick(false,`About ${Math.round(s.flip_week)} in 100 labels change within a week.`)
     +tick(false,`All of this uses today's big companies, so it looks better than real life was.`)
     +(real?tick(false,`With real money, the momentum fund's lead over Nifty was ${(real.cagr-real.nifty_cagr).toFixed(1)}% a year. Trust that over these ticks.`):'')+`</div>`;
+  const sf=scores.safer, ideas=s&&s.ideas;
+  if(sf&&sf.rows&&sf.rows.length){
+    const fell=sf.rows.filter(r=>Math.abs(r.switch.worst)<Math.abs(r.hold.worst)).length;
+    const more=sf.rows.filter(r=>r.switch.cagr>r.hold.cagr).length;
+    const cell=x=>`<td>${x.cagr}%<small>fell ${Math.abs(x.worst)}%</small></td>`;
+    proof+=`<div class="sec" id="safercard"><h2>Can we do better?</h2>
+      <p>One change made falls smaller: hold cash for a month when Nifty ends the month below its 200-day average.</p>
+      <div class="duo" style="grid-template-columns:1fr"><div><span>What that switch says now</span>
+        <b style="color:${sf.stay_in?'var(--armed)':'var(--fired)'}">${sf.stay_in?'Stay in':'Hold cash'}</b>
+        <span>Set on ${cEsc(sf.month_end)}, checked again at each month end. Today Nifty is ${Math.abs(sf.gap)}% ${sf.gap>=0?'above':'below'} that average.</span></div></div>
+      <p>Tried on things that really existed. Falls were smaller on ${fell} of ${sf.rows.length}; it made more money on only ${more}.</p>
+      <table class="ytab"><tr><th>A year, and worst fall</th><th>Just hold</th><th>With switch</th></tr>${sf.rows.map(r=>
+        `<tr><td>${cEsc(r.name)}<small>since ${cEsc(r.from.slice(0,4))}</small></td>${cell(r.hold)}${cell(r.switch)}</tr>`).join('')}</table>
+      <p class="sub" style="margin-top:10px">Cash earns 6% here. Tax on selling is not counted and would lower the switch's result.</p>`;
+    if(ideas){const won=ideas.rows.slice(1).filter(r=>r.passed).length;
+      proof+=`<details><summary>Changes I tried to the stock picking (${ideas.rows.length-1})</summary>
+        <p class="sub" style="margin-top:8px">${won?won+' did':'None did'} better on both return and falls in both halves of ${cEsc(ideas.from)} to ${cEsc(ideas.to)}.
+          Compare the rows; the levels are flattered.</p>
+        <table class="ytab"><tr><th>Change</th><th>A year</th><th>Worst fall</th></tr>${ideas.rows.map(r=>
+          `<tr><td>${cEsc(r.name)}</td><td>${r.cagr}%</td><td>${Math.abs(r.worst)}%</td></tr>`).join('')}</table></details>`}
+    proof+=`</div>`}
   const rec=scores.record||[];
   const record=`<div class="sec"><h2>Keeping score</h2>`+(rec.length
     ?`<p>What each group did after it was scored.</p><table class="ytab"><tr><th>Scored on</th><th>Strong</th><th>Mixed</th><th>Weak</th><th>Nifty</th></tr>${rec.map(r=>
